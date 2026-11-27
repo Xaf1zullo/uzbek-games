@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Uchar ketmon</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2b1d12; font-family: Arial, sans-serif; color: #f6e7c1; overflow: hidden; touch-action: manipulation; }
+  .screen { position: fixed; inset: 0; overflow-y: auto; padding: 18px 16px 40px; display: none;
+            background: #2b1d12 radial-gradient(circle at 50% 0%, #5a3a1c 0%, #2b1d12 70%); }
+  .screen.on { display: block; }
+  #sGame { padding: 0; overflow: hidden; background: #2b1d12; }
+  #sGame.on { display: flex; align-items: center; justify-content: center; }
+  .inner { max-width: 520px; margin: 0 auto; text-align: center; }
+  a.back, button.back { display: inline-block; color: #ffd75e; font: bold 14px Arial, sans-serif; text-decoration: none; background: none; border: 0; cursor: pointer; padding: 6px 0; }
+  h1 { margin: 10px 0 6px; font-family: Georgia, serif; font-size: 30px; color: #ffd75e; text-shadow: 2px 2px 0 #7a4b1e; }
+  p.note { margin: 4px 0 14px; color: #d9bf8a; font-size: 14px; min-height: 18px; }
+  label { display: block; text-align: left; margin: 12px 0 4px; font-size: 14px; color: #d9bf8a; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 18px; border-radius: 10px; border: 3px solid #b9824a; background: #f3e3b0; color: #3b2a17; }
+  button.big { width: 100%; margin-top: 20px; padding: 14px; font-size: 19px; font-weight: bold; color: #3b2a17; background: #ffd75e; border: 0; border-radius: 12px; box-shadow: 0 5px 0 #b9824a; cursor: pointer; }
+  button.small { margin-top: 22px; padding: 10px 16px; font-size: 14px; color: #f6e7c1; background: transparent; border: 2px solid #b9824a; border-radius: 10px; cursor: pointer; }
+  #prev { background: #f3e3b0; border: 3px solid #b9824a; border-radius: 14px; }
+  #grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .loc { border: 3px solid #b9824a; border-radius: 14px; padding: 16px 8px; color: #2b1d12; cursor: pointer; font-family: Arial, sans-serif; box-shadow: 0 4px 0 #7a4b1e; }
+  .loc:active { transform: translateY(2px); }
+  .loc .em { font-size: 34px; display: block; }
+  .loc b { display: block; margin-top: 4px; font-size: 15px; }
+  .loc small { display: block; margin-top: 4px; font-size: 12px; opacity: .8; }
+  #btnMap { position: fixed; top: 10px; left: 10px; z-index: 5; padding: 8px 12px; font: bold 14px Arial, sans-serif; color: #ffd75e; background: rgba(0,0,0,.45); border: 0; border-radius: 8px; cursor: pointer; }
+  canvas#c { width: min(100vw, calc(100vh * 2 / 3)); height: auto; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<div class="screen" id="sProfile"><div class="inner">
+  <a class="back" href="./">← Bosh sahifa</a>
+  <h1>Qahramoningizni yarating</h1>
+  <p class="note">Ketmon ustida uchadigan kulgili qahramon sizning ismingiz bilan chiqadi.</p>
+  <canvas id="prev" width="160" height="160"></canvas>
+  <label for="inName">Ismingiz</label>
+  <input id="inName" maxlength="14" placeholder="Masalan: Jasur" autocomplete="off">
+  <label for="inAge">Yoshingiz</label>
+  <input id="inAge" type="number" min="1" max="99" inputmode="numeric" placeholder="Masalan: 25">
+  <p class="note" id="ageNote"></p>
+  <button class="big" id="btnProfileOk">Davom etish</button>
+</div></div>
+
+<div class="screen" id="sMap"><div class="inner">
+  <a class="back" href="./">← Bosh sahifa</a>
+  <h1>Qayerda uchamiz?</h1>
+  <p class="note" id="hello"></p>
+  <div id="grid"></div>
+  <button class="small" id="btnEdit">Qahramonni o'zgartirish</button>
+</div></div>
+
+<div class="screen" id="sGame">
+  <button id="btnMap">← Xarita</button>
+  <canvas id="c" width="400" height="600"></canvas>
+</div>
+
+<script>
+// ===== SOZLAMALAR =====
+// O'z ovozlaringizni (o'zingiz yozgan yoki ruxsati bor) "sounds" papkasiga qo'ying
+// va fayl nomlarini shu yerga yozing. Bo'sh qoldirsangiz, oddiy tovushlar chalinadi.
+const SOUNDS = {
+  flap: [],   // masalan: ["sounds/uch1.mp3", "sounds/uch2.mp3"]
+  lose: []    // masalan: ["sounds/yutqazdi1.mp3"]
+};
+
+const LOCS = [
+  { id: "paxta",     name: "Paxta dalasi",         emoji: "🌱", sky: ["#8fd0f0", "#fbf1cf"], ground: "#8a6a3f", strip: "#6aa84f", bg: "hills", bgc: "#9cc58a", ob: "paxta" },
+  { id: "toshkent",  name: "Toshkent shahri",      emoji: "🏙️", sky: ["#5aa7de", "#f4d9a8"], ground: "#555b66", strip: "#7a808c", bg: "city",  bgc: "#8d9bb0", ob: "bino" },
+  { id: "daryo",     name: "Amudaryo va Sirdaryo", emoji: "🌊", sky: ["#79c4ea", "#e9f3d2"], ground: "#2f7fb5", strip: "#5cb3e0", bg: "hills", bgc: "#b5cfa0", ob: "qamish" },
+  { id: "orol",      name: "Orol dengizi",         emoji: "⚓", sky: ["#d9b27c", "#f3e2bd"], ground: "#c7a15c", strip: "#e3c98c", bg: "sea",   bgc: "#7fb0c9", ob: "kema" },
+  { id: "samarqand", name: "Samarqand",            emoji: "🕌", sky: ["#4fb3e6", "#fbe6b0"], ground: "#b98b52", strip: "#e0c27f", bg: "domes", bgc: "#5fb4c9", ob: "registon" },
+  { id: "buxoro",    name: "Buxoro",               emoji: "🧱", sky: ["#e6a86b", "#f9e1b4"], ground: "#a8743c", strip: "#cf9a5b", bg: "domes", bgc: "#c28b53", ob: "gisht" },
+  { id: "xiva",      name: "Xiva (Ichan Qala)",    emoji: "🏰", sky: ["#6bb6e0", "#f6e3b4"], ground: "#7a5230", strip: "#b9824a", bg: "walls", bgc: "#c9a06a", ob: "devor" },
+  { id: "fargona",   name: "Farg'ona vodiysi",     emoji: "🍎", sky: ["#7cc3ea", "#fde8c4"], ground: "#6b5a38", strip: "#6aa84f", bg: "mount", bgc: "#a9b9cf", ob: "anor" }
+];
+
+const $ = id => document.getElementById(id);
+const canvas = $("c"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const GROUND = 70, GAP = 160, PIPE_W = 70;
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+let hero = { name: "", age: 25 };
+try { const h = JSON.parse(lsGet("ketmonHero") || "null"); if (h && h.name) hero = h; } catch (e) {}
+let bests = {};
+try { bests = JSON.parse(lsGet("ketmonBests") || "{}") || {}; } catch (e) {}
+
+function ageGroup(age) {
+  age = Number(age);
+  if (!age) return "yigit";
+  return age <= 12 ? "bola" : age <= 40 ? "yigit" : "otaxon";
+}
+
+// ===== EKRANLAR =====
+let screen = "";
+function show(id) {
+  ["sProfile", "sMap", "sGame"].forEach(s => $(s).classList.toggle("on", s === id));
+  screen = id;
+}
+
+// ===== TOVUSH =====
+let audioCtx;
+function beep(freq, dur, type, vol) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.value = vol || 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function playSound(kind) {
+  const list = SOUNDS[kind];
+  const fallback = () => kind === "flap" ? beep(520, 0.12, "triangle") : (beep(220, 0.25, "sawtooth"), setTimeout(() => beep(150, 0.35, "sawtooth"), 180));
+  if (!list.length) return fallback();
+  const a = new Audio(list[Math.floor(Math.random() * list.length)]);
+  a.play().catch(fallback);
+}
+
+// ===== CHIZISH YORDAMCHILARI =====
+function dot(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+
+// ===== QAHRAMON (original karikatura) =====
+const HEAD = { x: -6, y: -22 };
+function drawHero(c, g) {
+  const hr = g === "bola" ? 14 : 12;
+  const body = g === "otaxon" ? "#6b4a8a" : g === "bola" ? "#d9822b" : "#2f6f9f";
+  // ketmon
+  c.fillStyle = "#7a4b1e"; c.fillRect(-26, -3, 40, 6);
+  c.fillStyle = "#9aa3ad"; c.beginPath(); c.moveTo(14, -16); c.lineTo(30, -14); c.lineTo(30, 14); c.lineTo(14, 16); c.closePath(); c.fill();
+  c.strokeStyle = "#5c646d"; c.lineWidth = 2; c.stroke();
+  // oyoqlar
+  c.fillStyle = "#3b2a17"; c.fillRect(-12, 0, 5, 9); c.fillRect(-4, 0, 5, 9);
+  // kichik tana
+  const bh = g === "bola" ? 9 : 12;
+  c.fillStyle = body; c.fillRect(-14, -bh - 1, 16, bh);
+  if (g !== "bola") { c.fillStyle = "#ffd75e"; c.fillRect(-14, -bh + 3, 16, 2); }
+  // qo'l
+  c.strokeStyle = body; c.lineWidth = 3; c.beginPath(); c.moveTo(-3, -bh + 2); c.lineTo(8, -3); c.stroke();
+  // katta bosh
+  dot(c, HEAD.x, HEAD.y, hr, "#f1c9a0");
+  c.strokeStyle = "#c79a6c"; c.lineWidth = 1.5; c.beginPath(); c.arc(HEAD.x, HEAD.y, hr, 0, 7); c.stroke();
+  // ko'zlar
+  dot(c, HEAD.x - 5, HEAD.y - 2, 4.5, "#fff"); dot(c, HEAD.x + 5, HEAD.y - 2, 4.5, "#fff");
+  dot(c, HEAD.x - 4, HEAD.y - 2, 2, "#111"); dot(c, HEAD.x + 6, HEAD.y - 2, 2, "#111");
+  // yonoq va og'iz
+  dot(c, HEAD.x - 8, HEAD.y + 4, 2.5, "rgba(230,100,100,.55)"); dot(c, HEAD.x + 8, HEAD.y + 4, 2.5, "rgba(230,100,100,.55)");
+  c.strokeStyle = "#7a2f1e"; c.lineWidth = 1.5; c.beginPath(); c.arc(HEAD.x, HEAD.y + 3, 4, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+  if (g === "yigit") { c.fillStyle = "#222"; c.fillRect(HEAD.x - 6, HEAD.y + 1, 12, 2.5); }
+  if (g === "otaxon") {
+    c.fillStyle = "#f2f2f2"; c.beginPath(); c.moveTo(HEAD.x - hr + 1, HEAD.y + 3);
+    c.quadraticCurveTo(HEAD.x, HEAD.y + hr + 12, HEAD.x + hr - 1, HEAD.y + 3);
+    c.quadraticCurveTo(HEAD.x, HEAD.y + 8, HEAD.x - hr + 1, HEAD.y + 3); c.fill();
+    c.fillStyle = "#eee"; c.fillRect(HEAD.x - 9, HEAD.y - 8, 7, 2); c.fillRect(HEAD.x + 2, HEAD.y - 8, 7, 2);
+  }
+  // do'ppi
+  const ty = HEAD.y - hr + 2;
+  c.fillStyle = g === "bola" ? "#c0392b" : "#111";
+  c.beginPath(); c.moveTo(HEAD.x - hr + 1, ty); c.lineTo(HEAD.x + hr - 1, ty); c.lineTo(HEAD.x + hr - 4, ty - 9); c.lineTo(HEAD.x - hr + 4, ty - 9); c.closePath(); c.fill();
+  c.fillStyle = "#fff";
+  for (let i = -1; i <= 1; i++) {
+    const px = HEAD.x + i * 6;
+    c.beginPath(); c.moveTo(px, ty - 7); c.lineTo(px + 2, ty - 4.5); c.lineTo(px, ty - 2); c.lineTo(px - 2, ty - 4.5); c.closePath(); c.fill();
+  }
+}
+
+// To'qnashuv doiralari (qahramon markaziga nisbatan)
+const HIT = [ { x: HEAD.x, y: HEAD.y, r: 10 }, { x: 22, y: 0, r: 12 }, { x: 0, y: -4, r: 8 } ];
+
+// ===== FON, ZAMIN, TO'SIQLAR =====
+function drawBg(loc) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, loc.sky[0]); g.addColorStop(1, loc.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  dot(ctx, 320, 110, 34, "#ffd75e");
+  const base = H - GROUND; ctx.fillStyle = loc.bgc;
+  if (loc.bg === "hills") {
+    ctx.beginPath(); ctx.moveTo(0, base);
+    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, base - 40 - Math.sin(x / 60) * 18);
+    ctx.lineTo(W, base); ctx.fill();
+  } else if (loc.bg === "mount") {
+    for (let i = 0; i < 5; i++) { const x = i * 100 - 20; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x + 60, base - 120 + (i % 2) * 30); ctx.lineTo(x + 120, base); ctx.fill(); }
+  } else if (loc.bg === "city") {
+    let x = 0, i = 0;
+    while (x < W) { const w = 30 + (i * 13) % 25, h = 50 + (i * 37) % 90; ctx.fillRect(x, base - h, w, h); x += w + 4; i++; }
+  } else if (loc.bg === "domes") {
+    for (let x = 20; x < W; x += 95) { ctx.fillRect(x, base - 40, 60, 40); ctx.beginPath(); ctx.arc(x + 30, base - 40, 28, Math.PI, 0); ctx.fill(); ctx.fillRect(x + 28, base - 95, 4, 30); }
+  } else if (loc.bg === "walls") {
+    ctx.fillRect(0, base - 45, W, 45);
+    for (let x = 0; x < W; x += 26) ctx.fillRect(x, base - 60, 14, 15);
+  } else if (loc.bg === "sea") {
+    ctx.beginPath(); ctx.moveTo(0, base);
+    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, base - 25 - Math.sin(x / 25) * 6);
+    ctx.lineTo(W, base); ctx.fill();
+  }
+}
+
+function drawGround(loc) {
+  ctx.fillStyle = loc.ground; ctx.fillRect(0, H - GROUND, W, GROUND);
+  ctx.fillStyle = loc.strip; ctx.fillRect(0, H - GROUND, W, 12);
+  ctx.fillStyle = "rgba(0,0,0,.12)";
+  for (let x = -(scroll % 40); x < W; x += 40) ctx.fillRect(x, H - GROUND + 30, 20, 6);
+}
+
+function zig(x, capY, top, color) {
+  ctx.fillStyle = color;
+  for (let xx = x; xx < x + PIPE_W; xx += 14) {
+    ctx.beginPath();
+    if (top) { ctx.moveTo(xx, capY + 22); ctx.lineTo(xx + 7, capY + 6); ctx.lineTo(xx + 14, capY + 22); }
+    else { ctx.moveTo(xx, capY); ctx.lineTo(xx + 7, capY + 16); ctx.lineTo(xx + 14, capY); }
+    ctx.fill();
+  }
+}
+function brickLines(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  for (let yy = y + 10; yy < y + h; yy += 20) ctx.fillRect(x, yy, w, 2);
+  for (let r = 0, yy = y; yy < y + h; yy += 20, r++)
+    for (let xx = x + (r % 2 ? 0 : 12); xx < x + w; xx += 24) ctx.fillRect(xx, yy, 2, Math.min(20, y + h - yy));
+}
+
+function drawObstacle(loc, x, y, h, top) {
+  if (h <= 0) return;
+  const w = PIPE_W, capH = 22, capY = top ? y + h - capH : y, edge = top ? capY + capH : capY;
+  const t = loc.ob;
+  if (t === "paxta") {
+    ctx.fillStyle = "#4f8a3a"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#3d7030"; for (let xx = x + 10; xx < x + w; xx += 18) ctx.fillRect(xx, y, 3, h);
+    for (let yy = y + 14; yy < y + h; yy += 34) { dot(ctx, x + 6, yy, 7, "#fff"); dot(ctx, x + w - 6, yy + 14, 7, "#fff"); }
+    ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x - 3, capY, w + 6, capH);
+    for (let xx = x + 6; xx < x + w; xx += 16) dot(ctx, xx, edge, 8, "#fff");
+  } else if (t === "bino") {
+    ctx.fillStyle = "#6c7a91"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#f3e3a0";
+    for (let yy = y + 10; yy < y + h - 6; yy += 22) for (let xx = x + 8; xx < x + w - 8; xx += 20) ctx.fillRect(xx, yy, 10, 12);
+    ctx.fillStyle = "#3e4a5e"; ctx.fillRect(x - 4, capY, w + 8, capH);
+  } else if (t === "qamish") {
+    ctx.fillStyle = "#c9b45f"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#9c8a3e"; for (let xx = x + 8; xx < x + w; xx += 14) ctx.fillRect(xx, y, 2, h);
+    for (let yy = y + 16; yy < y + h; yy += 30) ctx.fillRect(x, yy, w, 3);
+    ctx.fillStyle = "#6a8f3c"; ctx.fillRect(x - 4, capY, w + 8, capH);
+    for (let xx = x + 4; xx < x + w; xx += 14) dot(ctx, xx, edge, 6, "#6a8f3c");
+  } else if (t === "kema") {
+    ctx.fillStyle = "#a6562c"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#7e3d1b"; for (let yy = y + 8; yy < y + h; yy += 24) ctx.fillRect(x, yy, w, 3);
+    for (let yy = y + 16; yy < y + h; yy += 24) for (let xx = x + 8; xx < x + w; xx += 16) dot(ctx, xx, yy, 2, "#d8a070");
+    ctx.fillStyle = "#5d2f15"; ctx.fillRect(x - 4, capY, w + 8, capH);
+  } else if (t === "registon") {
+    ctx.fillStyle = "#2f9fb5"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#e8c25a"; for (let yy = y + 14; yy < y + h; yy += 40) ctx.fillRect(x, yy, w, 4);
+    ctx.fillStyle = "#1d6f9f";
+    for (let yy = y + 30; yy < y + h; yy += 40) for (let xx = x + 7; xx < x + w; xx += 14) { ctx.beginPath(); ctx.moveTo(xx, yy - 5); ctx.lineTo(xx + 5, yy); ctx.lineTo(xx, yy + 5); ctx.lineTo(xx - 5, yy); ctx.fill(); }
+    ctx.fillStyle = "#1d5f8f"; ctx.fillRect(x - 4, capY, w + 8, capH); zig(x, capY, top, "#f3e3b0");
+  } else if (t === "gisht") {
+    ctx.fillStyle = "#b0693a"; ctx.fillRect(x, y, w, h); brickLines(x, y, w, h, "#7e4724");
+    ctx.fillStyle = "#5b3118"; ctx.fillRect(x - 4, capY, w + 8, capH); zig(x, capY, top, "#e0b27a");
+  } else if (t === "devor") {
+    ctx.fillStyle = "#c8a06a"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#a07a46"; for (let yy = y + 20; yy < y + h; yy += 26) ctx.fillRect(x, yy, w, 2);
+    ctx.fillStyle = "#2f9fb5"; for (let yy = y + 40; yy < y + h; yy += 90) ctx.fillRect(x, yy, w, 6);
+    ctx.fillStyle = "#a87f4a"; ctx.fillRect(x - 4, capY, w + 8, capH);
+    ctx.fillStyle = "#7a5230"; for (let xx = x - 4; xx < x + w + 4; xx += 20) ctx.fillRect(xx, top ? capY + capH - 8 : capY, 10, 8);
+  } else if (t === "anor") {
+    ctx.fillStyle = "#7a4b1e"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#5e3814"; for (let xx = x + 9; xx < x + w; xx += 16) ctx.fillRect(xx, y, 3, h);
+    for (let yy = y + 30; yy < y + h; yy += 60) dot(ctx, x + 16 + ((yy / 60) % 2) * 28, yy, 5, "#c0392b");
+    ctx.fillStyle = "#3f8f3a"; ctx.fillRect(x - 6, capY, w + 12, capH);
+    for (let xx = x; xx < x + w + 4; xx += 16) dot(ctx, xx, edge, 11, "#3f8f3a");
+    dot(ctx, x + 22, edge, 4, "#c0392b"); dot(ctx, x + 50, edge, 4, "#c0392b");
+  }
+}
+
+// ===== O'YIN HOLATI =====
+let cur = LOCS[0];
+let state = "ready";       // ready | play | over
+let bird, pipes, score, scroll = 0, lastTime = 0, overTime = 0, overAt = 0;
+
+function reset() {
+  bird = { x: 90, y: H / 2 - 40, vy: 0, rot: 0 };
+  pipes = []; score = 0; scroll = 0;
+}
+function startLoc(loc) {
+  cur = loc; reset(); state = "ready"; lastTime = 0; show("sGame");
+}
+function bestOf(id) { return bests[id] || 0; }
+
+function flap() {
+  if (screen !== "sGame") return;
+  if (state === "ready") state = "play";
+  if (state === "play") { bird.vy = -7.2; playSound("flap"); }
+  else if (state === "over" && overTime > 400) { reset(); state = "ready"; }
+}
+
+function lose() {
+  state = "over"; overAt = performance.now(); overTime = 0;
+  if (score > bestOf(cur.id)) { bests[cur.id] = score; lsSet("ketmonBests", JSON.stringify(bests)); }
+  playSound("lose");
+}
+
+function circleHit(cx, cy, r, rx, ry, rw, rh) {
+  const nx = Math.max(rx, Math.min(cx, rx + rw)), ny = Math.max(ry, Math.min(cy, ry + rh));
+  const dx = cx - nx, dy = cy - ny;
+  return dx * dx + dy * dy < r * r;
+}
+
+function update(dt) {
+  if (state === "ready") { bird.y = H / 2 - 40 + Math.sin(performance.now() / 250) * 8; bird.rot = 0; return; }
+  if (state !== "play") return;
+  scroll += 2.4 * dt;
+  bird.vy += 0.42 * dt;
+  bird.y += bird.vy * dt;
+  bird.rot = Math.max(-0.5, Math.min(1.1, bird.vy * 0.07));
+
+  if (pipes.length === 0 || pipes[pipes.length - 1].x < W - 210) {
+    pipes.push({ x: W + 10, top: 70 + Math.random() * (H - GROUND - GAP - 140), scored: false });
+  }
+  pipes.forEach(p => p.x -= 2.4 * dt);
+  pipes = pipes.filter(p => p.x > -PIPE_W - 10);
+
+  const cs = Math.cos(bird.rot), sn = Math.sin(bird.rot);
+  const circles = HIT.map(h => ({ x: bird.x + h.x * cs - h.y * sn, y: bird.y + h.x * sn + h.y * cs, r: h.r }));
+
+  for (const p of pipes) {
+    if (!p.scored && p.x + PIPE_W < bird.x - 20) { p.scored = true; score++; }
+    for (const c of circles) {
+      if (circleHit(c.x, c.y, c.r, p.x, 0, PIPE_W, p.top) ||
+          circleHit(c.x, c.y, c.r, p.x, p.top + GAP, PIPE_W, H)) return lose();
+    }
+  }
+  for (const c of circles) if (c.y + c.r > H - GROUND || c.y - c.r < 0) return lose();
+}
+
+function text(t, x, y, size, color) {
+  ctx.font = "bold " + size + "px Arial"; ctx.textAlign = "center";
+  ctx.lineWidth = 5; ctx.strokeStyle = "#222"; ctx.strokeText(t, x, y);
+  ctx.fillStyle = color || "#fff"; ctx.fillText(t, x, y);
+}
+
+function drawGame() {
+  drawBg(cur);
+  pipes.forEach(p => {
+    drawObstacle(cur, p.x, 0, p.top, true);
+    drawObstacle(cur, p.x, p.top + GAP, H - GROUND - (p.top + GAP), false);
+  });
+  drawGround(cur);
+  ctx.save(); ctx.translate(bird.x, bird.y); ctx.rotate(bird.rot); drawHero(ctx, ageGroup(hero.age)); ctx.restore();
+
+  const nm = hero.name || "Ketmonchi";
+  if (state === "ready") {
+    text(cur.name.toUpperCase(), W / 2, 150, 28, "#ffd75e");
+    text(nm + ", bosing va uching!", W / 2, 195, 20);
+  } else text(String(score), W / 2, 80, 48);
+  if (state === "over") {
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(30, 190, W - 60, 200);
+    text("Yutqazdingiz, " + nm + "!", W / 2, 240, 24, "#ff8a7a");
+    text("Ball: " + score + "   Rekord: " + bestOf(cur.id), W / 2, 292, 22);
+    text("Qayta o'ynash uchun bosing", W / 2, 345, 18);
+  }
+}
+
+function loop(now) {
+  const dt = Math.min(2.5, (now - (lastTime || now)) / 16.67); lastTime = now;
+  if (screen === "sGame") {
+    if (state === "over") overTime = now - overAt;
+    update(dt); drawGame();
+  }
+  requestAnimationFrame(loop);
+}
+
+// ===== PROFIL EKRANI =====
+const pc = $("prev").getContext("2d");
+function drawPreview() {
+  pc.clearRect(0, 0, 160, 160);
+  pc.save(); pc.translate(78, 112); pc.scale(2.2, 2.2);
+  drawHero(pc, ageGroup($("inAge").value)); pc.restore();
+  const g = ageGroup($("inAge").value);
+  $("ageNote").textContent = g === "bola" ? "Qahramon: kichkina bola" : g === "otaxon" ? "Qahramon: otaxon" : "Qahramon: yigit";
+}
+$("inAge").addEventListener("input", drawPreview);
+$("btnProfileOk").onclick = () => {
+  hero = { name: $("inName").value.trim() || "Ketmonchi", age: parseInt($("inAge").value, 10) || 25 };
+  lsSet("ketmonHero", JSON.stringify(hero));
+  buildMap(); show("sMap");
+};
+
+// ===== XARITA EKRANI =====
+function buildMap() {
+  $("hello").textContent = hero.name + ", qaysi joyda uchmoqchisiz?";
+  const grid = $("grid"); grid.innerHTML = "";
+  LOCS.forEach(loc => {
+    const b = document.createElement("div");
+    b.className = "loc";
+    b.style.background = "linear-gradient(" + loc.sky[0] + "," + loc.sky[1] + ")";
+    b.innerHTML = '<span class="em"></span><b></b><small></small>';
+    b.children[0].textContent = loc.emoji;
+    b.children[1].textContent = loc.name;
+    b.children[2].textContent = "Rekord: " + bestOf(loc.id);
+    b.onclick = () => startLoc(loc);
+    grid.appendChild(b);
+  });
+}
+$("btnEdit").onclick = () => { $("inName").value = hero.name; $("inAge").value = hero.age || ""; drawPreview(); show("sProfile"); };
+$("btnMap").onclick = () => { buildMap(); show("sMap"); };
+
+// ===== BOSHQARUV =====
+window.addEventListener("keydown", e => { if (e.code === "Space" && screen === "sGame") { e.preventDefault(); flap(); } });
+canvas.addEventListener("pointerdown", e => { e.preventDefault(); flap(); });
+
+// ===== BOSHLASH =====
+reset();
+if (hero.name) { buildMap(); show("sMap"); }
+else { drawPreview(); show("sProfile"); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
