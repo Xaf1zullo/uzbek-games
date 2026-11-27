@@ -1,0 +1,189 @@
+{
+ "scale": 2,
+ "note": "Barcha o'lchamlar 2x fazoda (mantiqiy kanvas 800x450 => rasm fazosi 1600x900)",
+ "files": {
+  "hero_1.webp": [
+   240,
+   187
+  ],
+  "hero_2.webp": [
+   240,
+   187
+  ],
+  "hero_3.webp": [
+   240,
+   187
+  ],
+  "hero_4.webp": [
+   240,
+   187
+  ],
+  "hero_5.webp": [
+   240,
+   187
+  ],
+  "bg_far.webp": [
+   1600,
+   900
+  ],
+  "bg_mid.webp": [
+   1490,
+   480
+  ],
+  "ground.webp": [
+   1966,
+   192
+  ],
+  "drone.webp": [
+   200,
+   53
+  ],
+  "coin.webp": [
+   96,
+   96
+  ],
+  "heart.webp": [
+   96,
+   82
+  ],
+  "ob_tower.webp": [
+   180,
+   476
+  ],
+  "ob_build.webp": [
+   200,
+   473
+  ],
+  "ob_crane.webp": [
+   79,
+   556
+  ],
+  "ob_truss.webp": [
+   163,
+   502
+  ]
+ },
+ "heroes": {
+  "files": [
+   "hero_1.webp",
+   "hero_2.webp",
+   "hero_3.webp",
+   "hero_4.webp",
+   "hero_5.webp"
+  ],
+  "w": 240,
+  "h": 187,
+  "ages": [
+   "<=5",
+   "6-12",
+   "13-25",
+   "26-50",
+   "51+"
+  ],
+  "hit": [
+   {
+    "name": "bosh",
+    "x": 118.9,
+    "y": 49.7,
+    "r": 38.3
+   },
+   {
+    "name": "tana",
+    "x": 101.0,
+    "y": 113.0,
+    "r": 29.9
+   },
+   {
+    "name": "ketmon_uchi",
+    "x": 219.5,
+    "y": 127.6,
+    "r": 20.1
+   },
+   {
+    "name": "dasta_dumi",
+    "x": 26.3,
+    "y": 166.6,
+    "r": 11.0
+   }
+  ]
+ },
+ "ground": {
+  "file": "ground.webp",
+  "w": 1966,
+  "h": 192,
+  "surface_y": 39,
+  "seamless": true
+ },
+ "drone": {
+  "file": "drone.webp",
+  "w": 200,
+  "h": 53,
+  "nozzles": [
+   [
+    96.8,
+    43.1
+   ],
+   [
+    77.5,
+    41.8
+   ]
+  ],
+  "faces": "left"
+ },
+ "icons": {
+  "coin": [
+   96,
+   96
+  ],
+  "heart": [
+   96,
+   82
+  ]
+ },
+ "obstacles": {
+  "ob_tower.webp": {
+   "file": "ob_tower.webp",
+   "w": 180,
+   "h": 476,
+   "body": [
+    1,
+    179
+   ],
+   "top_y": 36,
+   "side": "bottom"
+  },
+  "ob_build.webp": {
+   "file": "ob_build.webp",
+   "w": 200,
+   "h": 473,
+   "body": [
+    14,
+    187
+   ],
+   "top_y": 22,
+   "side": "bottom"
+  },
+  "ob_crane.webp": {
+   "file": "ob_crane.webp",
+   "w": 79,
+   "h": 556,
+   "body": [
+    21,
+    57
+   ],
+   "bottom_y": 556,
+   "side": "top"
+  },
+  "ob_truss.webp": {
+   "file": "ob_truss.webp",
+   "w": 163,
+   "h": 502,
+   "body": [
+    16,
+    146
+   ],
+   "bottom_y": 502,
+   "side": "top"
+  }
+ }
+}
