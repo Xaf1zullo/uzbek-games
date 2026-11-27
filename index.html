@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O'zbek viktorinasi</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #eef3f8; margin: 0; padding: 20px; color: #1c2a39; }
+  .box { max-width: 520px; margin: 30px auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+  h1 { margin-top: 0; font-size: 24px; text-align: center; }
+  .info { display: flex; justify-content: space-between; color: #5a6b7d; margin-bottom: 12px; }
+  .q { font-size: 20px; margin: 16px 0; }
+  button.opt { display: block; width: 100%; text-align: left; padding: 12px 14px; margin: 8px 0; font-size: 16px; border: 2px solid #cfd9e4; background: #f8fafc; border-radius: 10px; cursor: pointer; }
+  button.opt:hover:enabled { border-color: #2f7de1; }
+  button.opt.right { background: #d6f5dd; border-color: #2e9e4f; }
+  button.opt.wrong { background: #fbdcdc; border-color: #d33; }
+  button.main { width: 100%; padding: 12px; font-size: 17px; background: #2f7de1; color: #fff; border: 0; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .result { text-align: center; font-size: 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🇺🇿 O'zbek viktorinasi</h1>
+
+  <div id="game">
+    <div class="info"><span id="progress"></span><span id="score"></span></div>
+    <div class="q" id="question"></div>
+    <div id="options"></div>
+    <button class="main hidden" id="next">Keyingi savol</button>
+  </div>
+
+  <div id="end" class="result hidden">
+    <p id="finalText"></p>
+    <button class="main" onclick="start()">Qaytadan o'ynash</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q: "O'zbekistonning poytaxti qaysi shahar?", o: ["Samarqand", "Buxoro", "Toshkent", "Xiva"], a: 2 },
+  { q: "O'zbekiston mustaqillik kuni qachon nishonlanadi?", o: ["1-sentabr", "21-mart", "9-may", "8-dekabr"], a: 0 },
+  { q: "Registon maydoni qaysi shaharda joylashgan?", o: ["Buxoro", "Samarqand", "Toshkent", "Qo'qon"], a: 1 },
+  { q: "\"Xamsa\" asarining muallifi kim?", o: ["Alisher Navoiy", "Zahiriddin Bobur", "Abdulla Qodiriy", "Cho'lpon"], a: 0 },
+  { q: "Navro'z bayrami qaysi fasl boshida nishonlanadi?", o: ["Qish", "Yoz", "Kuz", "Bahor"], a: 3 },
+  { q: "O'zbekistonning pul birligi nima?", o: ["Tenge", "So'm", "Somoni", "Manat"], a: 1 },
+  { q: "Xivadagi qadimiy qal'a-shahar qanday nomlanadi?", o: ["Ichan Qala", "Ark", "Shohizinda", "Go'ri Amir"], a: 0 },
+  { q: "Mirzo Ulug'bek kim bo'lgan?", o: ["Shoir", "Sarkarda", "Astronom va hukmdor", "Savdogar"], a: 2 },
+  { q: "\"O'tkan kunlar\" romanining muallifi kim?", o: ["Oybek", "Abdulla Qodiriy", "G'afur G'ulom", "Hamza"], a: 1 },
+  { q: "Qaysi daryo O'zbekistondan o'tib Orol dengiziga quyilgan?", o: ["Volga", "Amudaryo", "Dunay", "Nil"], a: 1 }
+];
+
+let index = 0, score = 0;
+const $ = id => document.getElementById(id);
+
+function start() {
+  index = 0; score = 0;
+  $("game").classList.remove("hidden");
+  $("end").classList.add("hidden");
+  show();
+}
+
+function show() {
+  const item = questions[index];
+  $("progress").textContent = "Savol " + (index + 1) + " / " + questions.length;
+  $("score").textContent = "Ball: " + score;
+  $("question").textContent = item.q;
+  $("next").classList.add("hidden");
+  $("options").innerHTML = "";
+  item.o.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = text;
+    b.onclick = () => answer(i);
+    $("options").appendChild(b);
+  });
+}
+
+function answer(i) {
+  const item = questions[index];
+  const buttons = document.querySelectorAll("#options button");
+  buttons.forEach((b, k) => {
+    b.disabled = true;
+    if (k === item.a) b.classList.add("right");
+  });
+  if (i === item.a) score++;
+  else buttons[i].classList.add("wrong");
+  $("score").textContent = "Ball: " + score;
+  $("next").textContent = index === questions.length - 1 ? "Natijani ko'rish" : "Keyingi savol";
+  $("next").classList.remove("hidden");
+}
+
+$("next").onclick = () => {
+  index++;
+  if (index < questions.length) show();
+  else {
+    $("game").classList.add("hidden");
+    $("end").classList.remove("hidden");
+    $("finalText").textContent = "Natijangiz: " + score + " / " + questions.length;
+  }
+};
+
+start();
+</script>
+</body>
+</html>
