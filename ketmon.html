@@ -157,7 +157,17 @@
 const SOUNDS = {
   flap: [],   // masalan: ["sounds/uch1.mp3", "sounds/uch2.mp3"]
   hit:  [],   // to'siqqa urilganda
-  lose: [],   // yutqazganda
+  lose: [
+    "ovozlar/70-75 legenda auuuuu.ogg",
+    "ovozlar/bugunga yetar.ogg",
+    "ovozlar/e raxmat.ogg",
+    "ovozlar/maqtov yorlig'i.ogg",
+    "ovozlar/prikolni daa.ogg",
+    "ovozlar/tugadi ).ogg",
+    "ovozlar/Uzur adashibmiz.ogg",
+    "ovozlar/xafa bumang chingiz.ogg",
+    "ovozlar/xafa bumen.ogg"
+  ],          // yutqazganda
   coin: [],   // tanga olganda
   heart: [],  // yurak olganda
   laser: [],  // dron lazeri
@@ -312,10 +322,22 @@ const FALLBACK = {
   laser: () => { beep(920, 0.08, "sawtooth", 0.06); beep(420, 0.14, "sawtooth", 0.05, 60); },
   turbo: () => { beep(520, 0.08, "triangle", 0.07); beep(780, 0.1, "triangle", 0.07, 70); beep(1170, 0.18, "triangle", 0.08, 150); }
 };
+let loseAudio = null, lastLoseIdx = -1;
+function stopLoseAudio() {
+  if (loseAudio) { try { loseAudio.pause(); loseAudio.currentTime = 0; } catch (e) {} loseAudio = null; }
+}
 function playSound(kind) {
   const list = SOUNDS[kind] || [];
   if (!list.length) return FALLBACK[kind]();
-  try { const a = new Audio(list[Math.floor(Math.random() * list.length)]); a.play().catch(FALLBACK[kind]); } catch (e) { FALLBACK[kind](); }
+  try {
+    let idx = Math.floor(Math.random() * list.length);
+    if (kind === "lose" && list.length > 1 && idx === lastLoseIdx) idx = (idx + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+    if (kind === "lose") { lastLoseIdx = idx; stopLoseAudio(); }
+    const a = new Audio(encodeURI(list[idx]));
+    if (kind === "lose") loseAudio = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => FALLBACK[kind]());
+  } catch (e) { FALLBACK[kind](); }
 }
 
 // ===== O'YIN HOLATI =====
@@ -1208,7 +1230,7 @@ function updatePreview() {
   $("prevHero").src = "images/hero_" + n + ".webp";
 }
 function goMap() {
-  scene = "map"; newGame();
+  stopLoseAudio(); scene = "map"; newGame();
   $("mapHello").innerHTML = "";
   const hi = document.createTextNode("Salom, " + hero.name + "! Qayerga uchamiz?  •  ");
   const ic = document.createElement("img"); ic.src = COIN_URL; ic.className = "coin-ic"; ic.alt = "";
@@ -1309,7 +1331,7 @@ function goShop() {
   renderShop();
   showScr("sShop");
 }
-function startGame() { newGame(); scene = "ready"; hideScr(); }
+function startGame() { stopLoseAudio(); newGame(); scene = "ready"; hideScr(); }
 function pauseGame() { if (scene === "play") { scene = "pause"; showScr("sPause"); } }
 function resumeGame() { if (scene === "pause") { scene = "play"; hideScr(); lastTime = 0; } }
 
