@@ -43,7 +43,7 @@
   .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * .9); }
   .shop-item { background: #1c466f; border: 2px solid #2f6f9f; border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .8) calc(var(--u) * 1); display: flex; align-items: center; gap: calc(var(--u) * .9); text-align: left; }
   .shop-item.eq { border-color: #ffd75e; background: #235584; }
-  .shop-swatch { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); border-radius: calc(var(--u) * .9); border: 2px solid #fff3c4; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 2.2); flex-shrink: 0; }
+  .shop-swatch { width: calc(var(--u) * 4.8); height: calc(var(--u) * 4.8); border-radius: calc(var(--u) * .9); border: 2px solid #fff3c4; background: radial-gradient(circle, #1f4d78, #0d233a); overflow: hidden; flex-shrink: 0; }
   .shop-meta { flex: 1; min-width: 0; }
   .shop-name { font: bold calc(var(--u) * 1.45) Arial, sans-serif; color: #f6e7c1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shop-price { font: calc(var(--u) * 1.25) Arial, sans-serif; color: #ffd75e; margin-top: 2px; }
@@ -849,85 +849,203 @@ function drawThemedTopOb(o, th) {
   }
   ctx.restore();
 }
+function drawChoponArt(c, item) {
+  const dark = item.id === "chopon_red" ? "#6b111c" : (item.id === "chopon_green" ? "#0d472e" : "#7d5509");
+  const lit  = item.id === "chopon_red" ? "#d9384a" : (item.id === "chopon_green" ? "#29a36f" : "#f5c842");
+  const pat  = item.id === "chopon_red" ? "#ffe394" : (item.id === "chopon_green" ? "#d4f7dc" : "#fff7d1");
+  c.save();
+  // asosiy tana va etak silueti (qo'l va shimni yopmaydi)
+  const bodyPath = () => {
+    c.beginPath();
+    c.moveTo(-22, -19);
+    c.lineTo(1, -3);
+    c.lineTo(4, 11);
+    c.lineTo(-9, 25);
+    c.lineTo(-22, 36);
+    c.lineTo(-33, 66);
+    c.lineTo(-54, 60);
+    c.lineTo(-71, 47);
+    c.lineTo(-43, 2);
+    c.closePath();
+  };
+  c.save();
+  bodyPath();
+  const bg = c.createLinearGradient(-60, -15, 5, 60);
+  bg.addColorStop(0, lit); bg.addColorStop(0.55, item.color); bg.addColorStop(1, dark);
+  c.fillStyle = bg; c.fill();
+  c.clip();
+  // mato naqshlari (beqasam yo'l / ikat romb / zardo'zi)
+  if (item.id === "chopon_red") {
+    c.strokeStyle = pat; c.lineWidth = 2.2;
+    for (let x = -72; x <= 12; x += 9) {
+      c.globalAlpha = 0.5;
+      c.beginPath(); c.moveTo(x, -22); c.lineTo(x - 16, 70); c.stroke();
+    }
+  } else if (item.id === "chopon_green") {
+    c.fillStyle = pat; c.globalAlpha = 0.45;
+    for (let y = -12; y <= 62; y += 14) {
+      for (let x = -66; x <= 4; x += 14) {
+        const ox = x + ((y / 14) % 2) * 7;
+        c.beginPath(); c.moveTo(ox, y - 4); c.lineTo(ox + 4, y); c.lineTo(ox, y + 4); c.lineTo(ox - 4, y); c.closePath(); c.fill();
+      }
+    }
+  } else {
+    c.strokeStyle = pat; c.lineWidth = 1.8; c.globalAlpha = 0.65;
+    for (let d = -80; d <= 50; d += 14) {
+      c.beginPath(); c.moveTo(d, -22); c.lineTo(d + 50, 72); c.stroke();
+      c.beginPath(); c.moveTo(d + 50, -22); c.lineTo(d, 72); c.stroke();
+    }
+  }
+  c.restore();
+  bodyPath();
+  c.strokeStyle = "#241810"; c.lineWidth = 2.2; c.stroke();
+
+  // o'ng yeng (qo'l bilagigacha yetadi, barmoqlarni yopmaydi)
+  const sleevePath = () => {
+    c.beginPath();
+    c.moveTo(-10, -14);
+    c.lineTo(6, -11);
+    c.lineTo(34, 15);
+    c.lineTo(23, 26);
+    c.lineTo(-2, 8);
+    c.lineTo(-15, 2);
+    c.closePath();
+  };
+  c.save();
+  sleevePath();
+  const sg = c.createLinearGradient(-12, -14, 30, 26);
+  sg.addColorStop(0, lit); sg.addColorStop(0.65, item.color); sg.addColorStop(1, dark);
+  c.fillStyle = sg; c.fill();
+  c.clip();
+  c.strokeStyle = pat; c.lineWidth = 2; c.globalAlpha = 0.55;
+  c.beginPath(); c.moveTo(20, 4); c.lineTo(32, 16); c.moveTo(14, 9); c.lineTo(26, 21); c.stroke();
+  c.restore();
+  sleevePath();
+  c.strokeStyle = "#241810"; c.lineWidth = 2; c.stroke();
+
+  // yoqa bezagi va belbog'
+  c.strokeStyle = item.trim; c.lineWidth = 4; c.lineCap = "round";
+  c.beginPath(); c.moveTo(-21, -18); c.lineTo(1, -2); c.lineTo(-10, 24); c.stroke();
+  c.strokeStyle = "#241810"; c.lineWidth = 5.5;
+  c.beginPath(); c.moveTo(-45, 21); c.quadraticCurveTo(-28, 30, -13, 33); c.stroke();
+  c.strokeStyle = item.trim; c.lineWidth = 3.5;
+  c.beginPath(); c.moveTo(-45, 21); c.quadraticCurveTo(-28, 30, -13, 33); c.stroke();
+  c.restore();
+}
+function drawKetmonArt(c, item) {
+  const dark = item.id === "ketmon_copper" ? "#7a3918" : (item.id === "ketmon_silver" ? "#73828f" : "#9c6d04");
+  const lit  = item.id === "ketmon_copper" ? "#f2a472" : (item.id === "ketmon_silver" ? "#ffffff" : "#fff29c");
+  c.save();
+  // dasta bezagi (qo'llarga tegmagan holda old va orqa qismda)
+  c.strokeStyle = item.trim; c.lineWidth = 2.6; c.lineCap = "round";
+  c.beginPath(); c.moveTo(-110, 74); c.lineTo(-26, 48); c.moveTo(48, 25); c.lineTo(86, 14); c.stroke();
+  // bo'yin (halqa)
+  c.fillStyle = dark; c.strokeStyle = "#231a14"; c.lineWidth = 2;
+  c.beginPath(); c.roundRect ? c.roundRect(84, 8, 17, 17, 4) : c.rect(84, 8, 17, 17);
+  c.fill(); c.stroke();
+  // ketmon tig'i (3D metallik gradient va o'tkir qirra)
+  const bladePath = () => {
+    c.beginPath();
+    c.moveTo(86, 21);
+    c.lineTo(102, 16);
+    c.quadraticCurveTo(116, 22, 117, 36);
+    c.lineTo(115, 57);
+    c.quadraticCurveTo(100, 64, 86, 65);
+    c.quadraticCurveTo(82, 42, 86, 21);
+    c.closePath();
+  };
+  c.save();
+  bladePath();
+  const mg = c.createLinearGradient(84, 18, 117, 62);
+  mg.addColorStop(0, lit); mg.addColorStop(0.45, item.color); mg.addColorStop(1, dark);
+  c.fillStyle = mg; c.fill();
+  c.clip();
+  // o'tkir pastki tig' yaltirog'i
+  c.fillStyle = lit; c.globalAlpha = 0.72;
+  c.beginPath(); c.moveTo(84, 57); c.quadraticCurveTo(100, 56, 117, 49); c.lineTo(116, 62); c.lineTo(85, 67); c.closePath(); c.fill();
+  // o'rta qirra va naqsh
+  c.globalAlpha = 0.65; c.strokeStyle = dark; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(98, 20); c.lineTo(101, 56); c.stroke();
+  if (item.id === "ketmon_copper") {
+    c.fillStyle = lit; c.beginPath(); c.arc(92, 27, 2, 0, Math.PI * 2); c.arc(107, 25, 2, 0, Math.PI * 2); c.fill();
+  } else {
+    c.fillStyle = "#ffffff";
+    c.beginPath(); c.moveTo(109, 26); c.lineTo(111, 31); c.lineTo(116, 33); c.lineTo(111, 35); c.lineTo(109, 40); c.lineTo(107, 35); c.lineTo(102, 33); c.lineTo(107, 31); c.closePath(); c.fill();
+  }
+  c.restore();
+  bladePath();
+  c.strokeStyle = "#231a14"; c.lineWidth = 2.2; c.stroke();
+  c.restore();
+}
+function drawDoppiArt(c, item) {
+  const dark = item.id === "doppi_red" ? "#590e1a" : (item.id === "doppi_green" ? "#0e4727" : (item.id === "doppi_gold" ? "#8c6109" : "#2c1452"));
+  const lit  = item.id === "doppi_red" ? "#cc2b47" : (item.id === "doppi_green" ? "#28a35f" : (item.id === "doppi_gold" ? "#ffe066" : "#7444c2"));
+  c.save();
+  c.translate(0, -68);
+  c.rotate(-0.36);
+  const capPath = () => {
+    c.beginPath();
+    c.moveTo(-36, 9);
+    c.lineTo(-29, -15);
+    c.quadraticCurveTo(0, -26, 29, -15);
+    c.lineTo(36, 9);
+    c.quadraticCurveTo(0, 2, -36, 9);
+    c.closePath();
+  };
+  capPath();
+  const cg = c.createLinearGradient(-36, 0, 36, 0);
+  cg.addColorStop(0, dark); cg.addColorStop(0.45, lit); cg.addColorStop(0.75, item.color); cg.addColorStop(1, dark);
+  c.fillStyle = cg; c.fill();
+  c.strokeStyle = "#1b1410"; c.lineWidth = 2.4; c.stroke();
+  // tepa qirra chizig'i
+  c.strokeStyle = "rgba(0,0,0,0.28)"; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(-26, -13); c.quadraticCurveTo(0, -18, 26, -13); c.stroke();
+  // Chust uslubidagi yoysimon kashta hoshiyasi
+  c.strokeStyle = item.trim; c.lineWidth = 2;
+  c.beginPath();
+  for (let i = -3; i < 3; i++) {
+    const sx = i * 11.2 + 5.6;
+    c.arc(sx, 6, 5.4, Math.PI, 0);
+  }
+  c.stroke();
+  // bodom / qalampir naqshlari
+  c.fillStyle = item.trim;
+  for (let i = -2; i <= 2; i++) {
+    c.beginPath();
+    c.ellipse(i * 12, -5, 2.5, 4.5, i * 0.15, 0, Math.PI * 2);
+    c.fill();
+  }
+  if (item.id === "doppi_royal") {
+    c.fillStyle = "#ffd75e"; c.strokeStyle = "#4d2f04"; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(0, -21); c.lineTo(6, -11); c.lineTo(0, -7); c.lineTo(-6, -11); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "#40e0ff"; c.beginPath(); c.arc(0, -13, 2, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
 function drawHeroCosmetics(c) {
   // TODO: haqiqiy rasm (art) qo'shilganda oddiy ustki chizmalarni almashtirish
   const chopon = getEqItem("chopon");
-  if (chopon) {
-    c.save();
-    c.globalAlpha *= 0.72;
-    c.fillStyle = chopon.color;
-    c.beginPath();
-    c.moveTo(-25, -17);
-    c.lineTo(14, -4);
-    c.lineTo(28, 22);
-    c.lineTo(-10, 42);
-    c.lineTo(-42, 65);
-    c.lineTo(-70, 50);
-    c.lineTo(-42, 2);
-    c.closePath();
-    c.fill();
-    c.globalAlpha = Math.min(1, c.globalAlpha + 0.2);
-    c.strokeStyle = chopon.trim;
-    c.lineWidth = 4;
-    c.beginPath();
-    c.moveTo(-14, -13); c.lineTo(12, 16);
-    c.moveTo(-48, 26); c.lineTo(-14, 34);
-    c.stroke();
-    c.restore();
-  }
+  if (chopon) drawChoponArt(c, chopon);
   const ketmon = getEqItem("ketmon");
-  if (ketmon) {
-    c.save();
-    c.globalAlpha *= 0.85;
-    c.fillStyle = ketmon.color;
-    c.strokeStyle = ketmon.trim;
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(85, 19);
-    c.lineTo(114, 15);
-    c.lineTo(117, 57);
-    c.lineTo(87, 65);
-    c.lineTo(83, 40);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.strokeStyle = ketmon.trim;
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(96, 24); c.lineTo(98, 56);
-    c.stroke();
-    c.restore();
-  }
+  if (ketmon) drawKetmonArt(c, ketmon);
   const doppi = getEqItem("doppi");
-  if (doppi) {
-    c.save();
-    c.translate(-8, -68);
-    c.rotate(-0.24);
-    c.fillStyle = doppi.color;
-    c.strokeStyle = "#161616";
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(-34, 14);
-    c.lineTo(-27, -14);
-    c.quadraticCurveTo(0, -24, 27, -14);
-    c.lineTo(34, 14);
-    c.quadraticCurveTo(0, 6, -34, 14);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.strokeStyle = doppi.trim;
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(-30, 8); c.quadraticCurveTo(0, 1, 30, 8);
-    c.stroke();
-    c.fillStyle = doppi.trim;
-    for (let i = -2; i <= 2; i++) {
-      c.beginPath();
-      c.arc(i * 11, -3, 2.3, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.restore();
+  if (doppi) drawDoppiArt(c, doppi);
+}
+function drawShopItemThumb(cv, item) {
+  const c = cv.getContext("2d");
+  c.clearRect(0, 0, 64, 64);
+  c.save();
+  if (item.cat === "doppi") {
+    c.translate(32, 38); c.scale(0.76, 0.76); c.rotate(0.36); c.translate(0, 68);
+    drawDoppiArt(c, item);
+  } else if (item.cat === "chopon") {
+    c.translate(32, 32); c.scale(0.52, 0.52); c.translate(18, -23);
+    drawChoponArt(c, item);
+  } else {
+    c.translate(32, 32); c.scale(0.84, 0.84); c.translate(-86, -36);
+    drawKetmonArt(c, item);
   }
+  c.restore();
 }
 function drawHero() {
   const im = IMG["hero_" + (hero ? heroIndex(hero.age) : 3)];
@@ -1145,8 +1263,10 @@ function renderShop() {
     card.className = "shop-item" + (eq ? " eq" : "");
     const sw = document.createElement("div");
     sw.className = "shop-swatch";
-    sw.style.background = "linear-gradient(135deg, " + item.color + " 65%, " + item.trim + ")";
-    sw.textContent = item.icon;
+    const th = document.createElement("canvas");
+    th.width = 64; th.height = 64;
+    drawShopItemThumb(th, item);
+    sw.appendChild(th);
     const meta = document.createElement("div");
     meta.className = "shop-meta";
     meta.innerHTML = "<div class='shop-name'></div><div class='shop-price'></div>";
