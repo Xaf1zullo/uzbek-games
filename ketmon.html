@@ -116,6 +116,22 @@
   .patch.wait { color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, #fff) var(--done), #fff var(--done)); }
   .patch.wait::after { opacity: .35; }
 
+  /* umumiy reyting */
+  #sAch [hidden] { display: none; }
+  #achTabs { flex: 1; }
+  #reyLoc { font: 700 var(--fs-b)/1.1 var(--font); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: .4em; min-height: var(--tap); padding: 0 .5em; max-width: 34%; }
+  #rey { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+  #reyList { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template: repeat(10, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: max(1px, calc(var(--u) * .25)) max(8px, calc(var(--u) * 1.4)); }
+  #reyList li { display: flex; align-items: center; gap: .7em; min-width: 0; padding: 0 .7em; border-radius: .3em; background: #fff; font: 700 max(14px, calc(var(--u) * 1.9))/1 var(--font); }
+  #reyList li i { font-style: normal; color: var(--ink-2); min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; }
+  #reyList li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+  #reyList li b { font-weight: 800; font-variant-numeric: tabular-nums; }
+  #reyList li.top { background: #FFE39A; }
+  #reyList li.me { box-shadow: inset 0 0 0 3px var(--anor); }
+  .rey-me { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); }
+  .rey-me p { margin: 0; max-width: 62ch; line-height: 1.25; }
+  .rey-me .btns { flex: none; flex-wrap: nowrap; }
+
   /* xabar: o'yinda yer ustida, menyularda pastda */
   #toast { position: absolute; left: 50%; bottom: max(6px, calc(var(--u) * 1)); z-index: 5; max-width: 90%; display: flex; gap: .8em; align-items: center; padding: .55em 1.1em; border-radius: .5em; background: var(--ink); color: #fff; font: 700 var(--fs-b)/1.1 var(--font); white-space: nowrap; pointer-events: none; visibility: hidden; transform: translate(-50%, 140%); transition: transform .25s ease-out, visibility 0s .25s; }
   #toast.on { visibility: visible; transform: translate(-50%, 0); transition: transform .25s ease-out; }
@@ -184,7 +200,7 @@
           <label>Ismingiz<input id="inName" maxlength="16" placeholder="Masalan: Anvar" autocomplete="off"></label>
           <button class="btn" id="bProfOk">Davom etish</button>
         </div>
-        <p class="muted">Ism faqat shu qurilmada saqlanadi.</p>
+        <p class="muted" id="profNote">Ism faqat shu qurilmada saqlanadi.</p>
       </div></div>
     </div>
 
@@ -210,10 +226,16 @@
     <div class="scr full" id="sAch">
       <div class="ach-top">
         <button class="btn alt" id="bAchBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Xaritaga</button>
-        <h2>Yutuqlar <span id="achN"></span></h2>
+        <h2 id="achH">Yutuqlar</h2>
+        <div class="shop-tabs" id="achTabs" hidden><button type="button" class="shop-tab" id="tAch">Yutuqlar</button><button type="button" class="shop-tab" id="tRey">Umumiy reyting</button></div>
         <div id="achTop"></div>
+        <select id="reyLoc" aria-label="Hudud" hidden></select>
       </div>
       <ol id="achGrid"></ol>
+      <div id="rey" hidden>
+        <ol id="reyList"></ol>
+        <div class="rey-me"><p id="reyTxt" role="status"></p><div class="btns" id="reyBtns"></div></div>
+      </div>
     </div>
 
     <div class="scr" id="sPause">
@@ -235,6 +257,7 @@
           <p class="ov-new" id="ovNew"></p>
           <p><img id="ovCoinIc" class="coin-ic" alt=""> <b id="ovCoins"></b> <span id="ovTotal"></span></p>
           <p id="ovNext"></p>
+          <p id="ovRey" role="status"></p>
           <div id="ovTop"></div>
           <div class="btns">
             <button class="btn" id="bRetry">Qayta uchish</button>
@@ -252,6 +275,7 @@
 </div>
 
 <script src="manzara.js"></script>
+<script src="parvoz.js"></script>
 <script>
 // ===== SOZLAMALAR =====
 // O'z ovozlaringizni (ruxsati bor yoki o'zingiz yozgan) "ovozlar" papkasiga qo'ying
@@ -278,17 +302,9 @@ const SOUNDS = {
 };
 
 // ===== RASM MA'LUMOTLARI (images/assets.json dan; 1600x900 fazo) =====
-const W = 1600, H = 900, GROUND = 747, GROUND_IMG_Y = 708;
-const HUD_H = 98, MIN_Y = HUD_H + 77;   // yuqori panel balandligi; qahramon undan yuqoriga chiqmaydi
-const HERO_W = 240, HERO_H = 187, HERO_SCALE = 0.78;
-const HIT = [ {x:118.9,y:49.7,r:38.3}, {x:101.0,y:113.0,r:29.9}, {x:219.5,y:127.6,r:20.1}, {x:26.3,y:166.6,r:11.0} ];
-const OB = {
-  ob_tower: { w:180, h:476, body:[1,179],   top_y:36 },
-  ob_build: { w:200, h:473, body:[14,187],  top_y:22 },
-  ob_crane: { w:79,  h:556, body:[21,57] },
-  ob_truss: { w:163, h:502, body:[16,146] }
-};
-const BOTS = ["ob_tower", "ob_build"], TOPS = ["ob_crane", "ob_truss"];
+// parvoz o'lchamlari va qoidalari parvoz.js da: reyting serveri ham o'shani ishlatadi
+const { W, GROUND, HUD_H, MIN_Y, HERO_W, HERO_H, HERO_SCALE, HX, OB, BOTS, TOPS, RULES } = PARVOZ;
+const H = 900, GROUND_IMG_Y = 708;
 const FILES = ["hero_1","hero_2","hero_3","hero_4","hero_5","bg_far","bg_mid","ground","heart","ob_tower","ob_build","ob_crane","ob_truss"];
 const LOCATIONS = [
   { name: "Toshkent sh.",     sub: "Teleminora • Bog'",     sky: ["#87c6e8","#cde8f7"], hill: "#7aa97e", gnd: "#7a5230", rim: "#5b8e3e", theme: "tashkent" },
@@ -306,23 +322,6 @@ const LOCATIONS = [
   { name: "Andijon",          sub: "Bobur bog'i • Charxpalak",sky: ["#74cdf4","#e4faed"], hill: "#6d9c7a", gnd: "#5f4328", rim: "#4aa34b", theme: "andijon" },
   { name: "Namangan",         sub: "Gullar bog'i • Chortoq",sky: ["#79ccf5","#fceaf4"], hill: "#7b9ab5", gnd: "#5c422c", rim: "#4fa84b", theme: "namangan" }
 ];
-// Hududlarning o'z sharti va ochilishi uchun kerak bo'lgan jami ball
-const RULES = {
-  tashkent:  { need: 0,   txt: "Oddiy parvoz" },
-  chimyon:   { need: 0,   txt: "Tog' havosi: sekinroq tushasiz", grav: 0.5, flap: -9.2 },
-  river:     { need: 0,   txt: "Daryo shamoli: tezlik o'zgarib turadi", wind: 0.2 },
-  zomin:     { need: 15,  txt: "Tor yo'l, lekin tanga ko'p", gap: -25, coin: 0.25 },
-  samarkand: { need: 30,  txt: "Ipak yo'li: tanga ko'p, to'siqlar zichroq", coin: 0.25, space: 600 },
-  bukhara:   { need: 50,  txt: "Baland minoralar: yo'l tepada", place: "high" },
-  navoiy:    { need: 75,  txt: "Cho'l jaziramasi: ketmon og'irroq", grav: 0.78, flap: -12 },
-  qashqa:    { need: 105, txt: "To'siqlar juda zich", space: 540 },
-  surxon:    { need: 140, txt: "Tog' daralari: goh tepada, goh pastda", place: "zigzag" },
-  khiva:     { need: 180, txt: "Tez parvoz, har tanga ikki barobar", speed: 0.9, coinVal: 2 },
-  aral:      { need: 225, txt: "Orol shamoli: goh ko'taradi, goh bosadi", lift: 0.16 },
-  fergana:   { need: 275, txt: "Turbo tez-tez chiqadi, yo'l torroq", gap: -20, turbo: true },
-  andijon:   { need: 330, txt: "Charxpalak: to'siqlar harakatlanadi", move: true },
-  namangan:  { need: 400, txt: "Gullar bog'i: yurak ko'p, hammasi harakatda", move: true, heart: 0.2, speed: 0.4 }
-};
 const ALL_OPEN = 400;
 let curLoc = 0;
 const rule = () => RULES[LOCATIONS[curLoc].theme];
@@ -689,73 +688,19 @@ let g = null, scroll = 0, lastTime = 0, overAt = 0;
 
 // ===== QIYINLIK =====
 const CALM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);   // titrashsiz rejim
-const MOVE_LEVEL = 11;   // shu darajadan (100 ball) to'siqlar harakatlana boshlaydi
-function speedFor(lv) { return Math.min(8.5, 4.6 + (lv - 1) * 0.4) + Math.min(1.5, Math.max(0, lv - MOVE_LEVEL) * 0.1) + (rule().speed || 0); }
-function gapFor(lv) { return Math.max(268, Math.max(300, 370 - (lv - 1) * 8) - Math.max(0, lv - MOVE_LEVEL) * 3 + (rule().gap || 0)); }
-const spacing = () => rule().space || 640;
-
-function newGame() {
-  g = { y: 420, vy: 0, obs: [], coins: [], hearts: [], turbos: [], parts: [], pops: [], score: 0, level: 1, speed: speedFor(1), hp: 3, inv: 0, turbo: 0, shake: 0,
-        runCoins: 0, banner: 0, t: 0, spin: 0, nextX: W + 120 };
+function newGame(seed = Math.random() * 4294967296) {
+  g = Object.assign(PARVOZ.create(LOCATIONS[curLoc].theme, seed), { py: 420, flaps: [], parts: [], pops: [], shake: 0, stop: 0, banner: 0, spin: 0 });
+  acc = 0;
 }
 
-function spawnPair() {
-  const ru = rule(), gap = gapFor(g.level);
-  const minTop = HUD_H + 52, range = GROUND - gap - 120 - minTop;   // yuqori to'siq panel ostidan ko'rinib tursin
-  let k = Math.random();
-  if (ru.place === "high") k *= 0.35;
-  if (ru.place === "zigzag") { g.zig = !g.zig; k = g.zig ? k * 0.2 : 1 - k * 0.2; }
-  // harakatlanuvchi to'siq: yo'l yuqoriga-pastga suriladi
-  const lv = g.level - (ru.move ? 1 : MOVE_LEVEL);
-  const moving = ru.move || (lv >= 0 && Math.random() < Math.min(0.8, 0.3 + 0.05 * lv));
-  const amp = moving ? Math.min(range / 2, 70, 32 + lv * 4) : 0;
-  const base = Math.max(minTop + amp, Math.min(minTop + range - amp, minTop + k * range));
-  const tk = TOPS[Math.floor(Math.random() * TOPS.length)];
-  const bk = BOTS[Math.floor(Math.random() * BOTS.length)];
-  const o = { cx: g.nextX, top: { k: tk, L: base }, bot: { k: bk, dy: 0 }, scored: false, gap, base, amp, ph: Math.random() * Math.PI * 2 };
-  placeOb(o);
-  g.obs.push(o);
-  // tangalar: boshida kam, uchgan sari ko'proq
-  const chance = Math.min(0.85, 0.5 + 0.03 * (g.level - 1) + (ru.coin || 0));
-  if (Math.random() < chance) {
-    const n = Math.min(3, 1 + Math.floor((g.level - 1) / 4) + (Math.random() < 0.3 ? 1 : 0));
-    const off = gap / 2 + (Math.random() - 0.5) * 70;
-    for (let i = 0; i < n; i++) g.coins.push({ x: o.cx + (i - (n - 1) / 2) * 80, y: o.top.L + off, o, off });
-  }
-  const mid = o.cx + spacing() / 2;
-  if (g.level >= 2 && g.hp < 3 && Math.random() < (ru.heart || 0.08)) g.hearts.push({ x: mid, y: 260 + Math.random() * 300 });
-  if (g.level >= (ru.turbo ? 2 : 5) && g.turbo <= 0 && g.turbos.length === 0 && Math.random() < (ru.turbo ? 0.2 : 0.08)) g.turbos.push({ x: mid, y: 210 + Math.random() * 340 });
-}
-function placeOb(o) {
-  o.top.L = o.base + (o.amp ? Math.sin(g.t * 0.036 + o.ph) * o.amp : 0);
-  o.bot.dy = o.top.L + o.gap - OB[o.bot.k].top_y;
-}
-
+let acc = 0;   // o'tgan, lekin hali hisoblanmagan qadam ulushi
 function flap() {
-  if (scene === "ready") { scene = "play"; spawnPair(); g.nextX += spacing(); }
-  if (scene === "play") { g.vy = rule().flap || -10.5; g.fl = 1; puff(3); playSound("flap", 0.92 + Math.random() * 0.16); }
+  if (scene === "ready") { scene = "play"; g.y0 = g.py = Math.round(g.y); PARVOZ.begin(g, g.y0); }
+  else if (scene === "play") { g.flaps.push(g.steps); PARVOZ.flap(g); }
+  else return;
+  g.fl = 1; puff(3); playSound("flap", 0.92 + Math.random() * 0.16);
 }
-
-function heroTilt() { return Math.max(-0.35, Math.min(0.5, g.vy * 0.035)); }
-const HX = 320;
-function heroCircles() {
-  const a = heroTilt(), c = Math.cos(a), s = Math.sin(a);
-  return HIT.map(k => { const dx = (k.x - HERO_W / 2) * HERO_SCALE, dy = (k.y - HERO_H / 2) * HERO_SCALE;
-    return { x: HX + dx * c - dy * s, y: g.y + dx * s + dy * c, r: k.r * HERO_SCALE }; });
-}
-function circleRect(c, r, shrink) {
-  const rad = c.r * shrink;
-  const nx = Math.max(r.x, Math.min(c.x, r.x + r.w)), ny = Math.max(r.y, Math.min(c.y, r.y + r.h));
-  const dx = c.x - nx, dy = c.y - ny;
-  return dx * dx + dy * dy < rad * rad;
-}
-function obstacleRects(o) {
-  const t = OB[o.top.k], b = OB[o.bot.k];
-  return [
-    { x: o.cx - t.w / 2 + t.body[0], y: -60, w: t.body[1] - t.body[0], h: o.top.L + 60 },
-    { x: o.cx - b.w / 2 + b.body[0], y: o.bot.dy + b.top_y, w: b.body[1] - b.body[0], h: GROUND - (o.bot.dy + b.top_y) }
-  ];
-}
+const heroTilt = () => PARVOZ.tilt(g);
 
 function spawnParts(x, y, n, color, star) {
   for (let i = 0; i < n; i++) {
@@ -783,12 +728,22 @@ function renderTop3(el, now) {
   if (now !== undefined && here) col("Shu hududda", [here]);
 }
 
-function hurt() {
-  if (g.inv > 0 || g.turbo > 0 || scene !== "play") return;
-  g.hp--; g.clean = 0; g.inv = 120; g.vy = -9; g.shake = 18;
-  spawnParts(HX, g.y, 10, "#ff6b6b");
-  if (g.hp <= 0) return gameOver();
-  g.stop = 5; playSound("hit"); buzz(80);
+// parvoz.js dagi voqealar: ovoz, bezak va hisob
+function onFlight(type, p) {
+  if (type === "pass") { g.punch = 1; onPass(); }
+  else if (type === "level") { g.banner = 140; playSound("level"); }
+  else if (type === "coin") {
+    onCoin(); spawnParts(p.x, p.y, 9, "#ffd75e", true);
+    g.pops.push({ x: p.x, y: p.y - 20, txt: "+" + fmtSomNum(rule().coinVal || 1), life: 36, max: 36 });
+    g.combo = g.t - (g.coinT || -99) < 45 ? Math.min(5, (g.combo || 0) + 1) : 0; g.coinT = g.t;   // ketma-ket tangalar tobora balandroq jaranglaydi
+    playSound("coin", 1 + g.combo * 0.09);
+  }
+  else if (type === "heart") { spawnParts(p.x, p.y, 10, "#ff7a90", true); playSound("heart"); }
+  else if (type === "turbo") { st.turbo++; checkAch(); spawnParts(p.x, p.y, 14, "#5cf2ff", true); playSound("turbo"); }
+  else {   // hit, over
+    g.clean = 0; g.shake = 18; spawnParts(HX, g.y, 10, "#ff6b6b");
+    if (type === "over") gameOver(); else { g.stop = 5; playSound("hit"); buzz(80); }
+  }
 }
 
 // yig'ilgan pul va ballni saqlaydi (yutqazganda va pauzadan xaritaga chiqqanda)
@@ -798,7 +753,7 @@ function saveRun() {
   if (g.score > 0) { top3.push(g.score); top3.sort((a, b) => b - a); top3 = top3.slice(0, 3); LS.set("ketmonTop3", top3); }
   const th = LOCATIONS[curLoc].theme;
   if (g.score > (recs[th] || 0)) { recs[th] = g.score; LS.set("ketmonRecs", recs); }
-  st.flights++; saveStats(); checkAch();
+  st.flights++; saveStats(); checkAch(); queueRun();
 }
 
 function gameOver() {
@@ -818,6 +773,102 @@ function gameOver() {
   $("ovTotal").textContent = "Hammasi bo'lib " + fmtSom(coinsTotal);
   $("ovNext").textContent = next ? next.name + " ochilishiga yana " + (RULES[next.theme].need - totalScore) + " ball" : "";
   renderTop3($("ovTop"), g.score);
+}
+
+// ===== UMUMIY REYTING =====
+// Ball yuborilmaydi: bosishlar yuboriladi, server parvozni o'sha urug' bilan qayta o'ynab, ballni o'zi hisoblaydi (server/README.md).
+// Manzil bo'sh bo'lsa, reyting o'yinda umuman ko'rinmaydi.
+const REYT_URL = (location.hostname === "localhost" && LS.get("ketmonReytUrl", "")) || "https://mywhbqzlkcvkfyayxzvo.supabase.co/functions/v1/reyting";
+const REYT_XATO = { ism: "Bu ism reytingga yaramaydi. Profilda boshqa ism yozing.", kop: "Bugun bu internetdan juda ko'p odam qo'shildi. Ertaga urinib ko'ring.", versiya: "O'yin yangilandi. Sahifani qayta oching.", eski: "Bu parvoz juda eski, reytingga yozilmadi." };
+let reyt = plain(LS.get("ketmonReyt", {}));   // { id, token, name, run, seed, queue }; qo'shilmagan bo'lsa bo'sh
+if (!Array.isArray(reyt.queue)) reyt.queue = [];
+const saveReyt = () => LS.set("ketmonReyt", reyt);
+async function reytCall(a, data = {}) {
+  const stop = new AbortController(), tm = setTimeout(() => stop.abort(), 10000);
+  try {
+    const res = await fetch(REYT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ a, id: reyt.id, token: reyt.token }, data)), signal: stop.signal });
+    return await res.json();
+  } catch (e) { return { ok: false, xato: "aloqa" }; } finally { clearTimeout(tm); }
+}
+const keepRun = r => { if (r.ok && r.run) { reyt.run = r.run; reyt.seed = r.seed; reyt.runAt = Date.now(); saveReyt(); } return r; };
+const freshRun = () => reyt.run && Date.now() - reyt.runAt < 6 * 864e5;
+function forgetReyt() { reyt = { queue: [] }; saveReyt(); }   // serverda bunday o'yinchi yo'q (o'chirilgan)
+let asking = false;
+async function wantRun() {   // keyingi parvoz urug'i oldindan olinadi, uchish internetni kutmaydi
+  if (!REYT_URL || !reyt.id || freshRun() || asking) return;
+  asking = true; keepRun(await reytCall("parvoz")); asking = false;
+}
+function takeRun() {   // urug' bir marta ishlatiladi
+  if (!REYT_URL || !reyt.id || !freshRun()) return null;
+  const q = { run: reyt.run, seed: reyt.seed }; reyt.run = null; saveReyt(); return q;
+}
+// faqat shu hududdagi reyting ballidan yuqori natija yuboriladi; internet bo'lmasa, navbatda kutadi
+function queueRun() {
+  const loc = LOCATIONS[curLoc].theme, best = plain(reyt.best)[loc] || 0;
+  $("ovRey").textContent = "";
+  if (!REYT_URL || !reyt.id || g.score <= best) return;
+  if (!g.run) { $("ovRey").textContent = "Internetsiz boshlangan parvoz reytingga yozilmaydi"; return; }
+  reyt.queue = reyt.queue.filter(q => q.loc !== loc || q.score > g.score);
+  reyt.queue.push({ v: PARVOZ.VERSION, loc, run: g.run, y: g.y0, flaps: g.flaps, steps: g.steps, score: g.score });
+  $("ovRey").textContent = "Reytingga yuborilmoqda"; saveReyt(); sendQueue();
+}
+let sending = false;
+async function sendQueue() {
+  if (!REYT_URL || !reyt.id || sending) return;
+  sending = true;
+  while (reyt.id && reyt.queue.length) {
+    const q = reyt.queue[0], id = reyt.id, res = await reytCall("natija", q);
+    if (reyt.id !== id) break;   // shu orada reytingdan chiqqan
+    if (!res.ok && (res.xato === "aloqa" || res.xato === "server" || !res.xato)) { $("ovRey").textContent = "Internet kelganda reytingga yuboriladi"; break; }
+    if (res.xato === "kirish") { forgetReyt(); break; }
+    reyt.queue = reyt.queue.filter(x => x !== q);
+    if (res.ok) {
+      reyt.best = Object.assign(plain(reyt.best), { [q.loc]: Math.max(plain(reyt.best)[q.loc] || 0, res.score) });
+      if (freshRun()) saveReyt(); else keepRun(res);
+      if (res.all) $("ovRey").textContent = "Umumiy reytingda " + res.all.rank + "-o'rin" + (res.loc ? ", shu hududda " + res.loc.rank + "-o'rin" : "");
+    } else { saveReyt(); $("ovRey").textContent = REYT_XATO[res.xato] || ""; }
+  }
+  sending = false;
+}
+async function syncName() {   // profilda ism o'zgarsa, reytingda ham o'zgaradi
+  if (!REYT_URL || !reyt.id || !hero || reyt.name === hero.name) return;
+  const name = hero.name, res = await reytCall("ism", { name });
+  if (res.ok) { reyt.name = name; saveReyt(); } else if (res.xato === "ism") { reyt.name = name; saveReyt(); toast("Reytingda eski ismingiz qoldi", "Yangisi yaramaydi"); } else if (res.xato === "kirish") forgetReyt();
+}
+
+let achTab = "ach", reyLoc = "all", reyAsk = 0;
+function reyButton(txt, fn, alt) { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (alt ? " alt" : ""); b.textContent = txt; b.onclick = fn; $("reyBtns").appendChild(b); return b; }
+function reyFoot(me) {
+  $("reyBtns").innerHTML = "";
+  if (!reyt.id) {
+    $("reyTxt").textContent = "Qo'shilsangiz, ismingiz (" + hero.name + ") va ballaringiz bu ro'yxatda hammaga ko'rinadi. Familiya yoki telefon raqamingizni yozmang.";
+    reyButton("Ismni o'zgartirish", goProfile, true);
+    const b = reyButton("Qo'shilish", async () => {
+      b.disabled = true;
+      const name = hero.name, res = await reytCall("qoshil", { name });
+      if (res.ok) { reyt = { id: res.id, token: res.token, name, queue: [], best: {} }; keepRun(res); renderReyt(); return; }
+      b.disabled = false; $("reyTxt").textContent = REYT_XATO[res.xato] || "Server javob bermadi. Internetni tekshirib, yana urinib ko'ring.";
+    });
+    return;
+  }
+  $("reyTxt").textContent = me ? "Siz " + me.rank + "-o'rindasiz, " + me.score + " ball." : "Siz ro'yxatdasiz. Endi uching: bu yerga qo'shilgandan keyingi natijalar yoziladi.";
+  const out = reyButton("Reytingdan chiqish", async () => {
+    if (!out.sure) { out.sure = true; out.textContent = "Ha, o'chirilsin"; $("reyTxt").textContent = "Ismingiz va ballaringiz reytingdan butunlay o'chadi. O'yindagi tanga va rekordlar qoladi."; return; }
+    out.disabled = true; const res = await reytCall("chiq");
+    if (res.ok || res.xato === "kirish") { forgetReyt(); renderReyt(); } else { out.disabled = false; $("reyTxt").textContent = "O'chmadi: server javob bermadi. Yana urinib ko'ring."; }
+  }, true);
+}
+async function renderReyt() {
+  const n = ++reyAsk, ol = $("reyList"); ol.innerHTML = ""; $("reyTxt").textContent = "Yuklanmoqda"; $("reyBtns").innerHTML = "";
+  const res = await reytCall("royxat", { loc: reyLoc });
+  if (n !== reyAsk || scene !== "ach") return;   // boshqa hudud tanlandi yoki ekran yopildi
+  if (!res.ok) { $("reyTxt").textContent = "Reyting ochilmadi. Internetni tekshiring."; reyButton("Yana urinish", renderReyt); return; }
+  res.list.forEach((p, i) => {
+    const li = document.createElement("li"); li.className = (i < 3 ? "top" : "") + (p.me ? " me" : ""); li.innerHTML = "<i></i><span></span><b></b>";
+    li.children[0].textContent = i + 1; li.children[1].textContent = p.name; li.children[2].textContent = p.score; ol.appendChild(li);
+  });
+  reyFoot(res.me);
+  if (!res.list.length) { const li = document.createElement("li"); li.innerHTML = "<span></span>"; li.firstChild.textContent = "Hali hech kim yo'q. Birinchi bo'ling!"; ol.appendChild(li); }
 }
 
 // ===== NATIJANI ULASHISH =====
@@ -880,75 +931,19 @@ function update(dt) {
   if (scene === "ready") { g.y = 420 + Math.sin(performance.now() / 250) * 12; scroll += 1.5 * dt; return; }
   if (scene === "fall") return updateFall(dt);
   if (scene !== "play") { if (scene !== "pause" && scene !== "over") scroll += 1.5 * dt; return; }
-  if (g.stop > 0) { g.stop -= dt; return; }   // zarbadan keyin bir lahza to'xtash
-  g.t += dt; g.spin += 0.12 * dt;
-  g.fl = Math.max(0, (g.fl || 0) - 0.09 * dt); g.punch = Math.max(0, (g.punch || 0) - 0.07 * dt);
-  g.dayPos = (g.dayPos || 0) + Math.max(0, Math.min(0.02 * dt, g.score - (g.dayPos || 0)));   // kun rangi ballga silliq yetib oladi
-  if (g.turbo > 0) {
-    g.turbo = Math.max(0, g.turbo - dt);
-    if (g.turbo === 0) g.inv = Math.max(g.inv, 45);
-  }
-  const ru = rule();
-  const curSpeed = (g.turbo > 0 ? g.speed * 1.65 : g.speed) * (1 + (ru.wind || 0) * Math.sin(g.t / 70));
-  scroll += curSpeed * dt;
-  // 60, 90 yoki 120 Hz ekranda ham parvoz bir xil: 60 Hz qadamining aniq yechimi
-  const acc = (ru.grav || 0.62) + (ru.lift || 0) * Math.sin(g.t / 60), v0 = g.vy;
-  g.vy = Math.min(14, v0 + acc * dt);
-  g.y += Math.min(14 * dt, v0 * dt + acc * dt * (dt + 1) / 2);
-  if (g.inv > 0) g.inv -= dt;
-  if (g.banner > 0) g.banner -= dt;
-
-  const mv = curSpeed * dt;
-  g.nextX -= mv;
-  g.obs.forEach(o => { o.cx -= mv; placeOb(o); });
-  g.coins.forEach(c => { c.x -= mv; c.y = c.o.top.L + c.off; });
-  g.hearts.forEach(h => h.x -= mv);
-  g.turbos.forEach(tb => tb.x -= mv);
-  if (g.nextX < W + 120) { spawnPair(); g.nextX += spacing(); }
-  g.obs = g.obs.filter(o => o.cx > -250);
-  g.coins = g.coins.filter(c => c.x > -80);
-  g.hearts = g.hearts.filter(h => h.x > -80);
-  g.turbos = g.turbos.filter(tb => tb.x > -80);
-
-  // ship: shift: ceiling
-  if (g.y < MIN_Y) { g.y = MIN_Y; if (g.vy < 0) g.vy = 0; }
-
-  const cs = heroCircles();
-  // yer
-  if (cs.some(c => c.y + c.r > GROUND)) {
-    const over = Math.max(...cs.map(c => c.y + c.r)) - GROUND;
-    g.y -= over; g.vy = -11; hurt(); if (scene !== "play") return;
-  }
-  // to'siqlar
-  for (const o of g.obs) {
-    if (!o.scored && o.cx + 100 < HX - 120) {
-      o.scored = true; g.score++; g.punch = 1; onPass();
-      if (g.score % 10 === 0) { g.level++; g.speed = speedFor(g.level); g.banner = 140; playSound("level"); }
-    }
-    if (g.inv <= 0 && g.turbo <= 0 && Math.abs(o.cx - HX) < 260) {
-      const rs = obstacleRects(o);
-      if (cs.some(c => rs.some(r => circleRect(c, r, 0.9)))) { hurt(); if (scene !== "play") return; break; }
-    }
-  }
-  // tangalar, yuraklar va turbo (bosh + tana doirasi bilan)
-  const body = cs.slice(0, 2);
-  g.coins = g.coins.filter(co => {
-    if (body.some(c => Math.hypot(c.x - co.x, c.y - co.y) < c.r + 36)) {
-      g.runCoins += ru.coinVal || 1; onCoin(); spawnParts(co.x, co.y, 9, "#ffd75e", true);
-      g.pops.push({ x: co.x, y: co.y - 20, txt: "+" + fmtSomNum(ru.coinVal || 1), life: 36, max: 36 });
-      g.combo = g.t - (g.coinT || -99) < 45 ? Math.min(5, (g.combo || 0) + 1) : 0; g.coinT = g.t;   // ketma-ket tangalar tobora balandroq jaranglaydi
-      playSound("coin", 1 + g.combo * 0.09); return false;
-    }
-    return true;
-  });
-  g.hearts = g.hearts.filter(h => {
-    if (body.some(c => Math.hypot(c.x - h.x, c.y - h.y) < c.r + 36)) { if (g.hp < 3) g.hp++; spawnParts(h.x, h.y, 10, "#ff7a90", true); playSound("heart"); return false; }
-    return true;
-  });
-  g.turbos = g.turbos.filter(tb => {
-    if (body.some(c => Math.hypot(c.x - tb.x, c.y - tb.y) < c.r + 38)) { g.turbo = 300; st.turbo++; checkAch(); spawnParts(tb.x, tb.y, 14, "#5cf2ff", true); playSound("turbo"); return false; }
-    return true;
-  });
+  if (g.stop > 0) { g.stop -= dt; acc = 0.999; return; }   // zarbadan keyin bir lahza to'xtash
+  // parvoz har qanday ekranda soniyasiga 60 qadam; oraliq kadrlar draw() da silliqlanadi
+  acc += dt;
+  while (acc >= 1 && scene === "play" && !(g.stop > 0)) { acc--; flightStep(); }
+}
+function flightStep() {
+  g.py = g.y;
+  PARVOZ.step(g, onFlight);
+  if (scene !== "play") return;
+  scroll += g.mv; g.spin += 0.12;
+  g.fl = Math.max(0, (g.fl || 0) - 0.09); g.punch = Math.max(0, (g.punch || 0) - 0.07);
+  g.dayPos = (g.dayPos || 0) + Math.max(0, Math.min(0.02, g.score - (g.dayPos || 0)));   // kun rangi ballga silliq yetib oladi
+  if (g.banner > 0) g.banner--;
 }
 
 // ===== CHIZISH =====
@@ -1288,6 +1283,7 @@ function drawHUD() {
   ctx.fillStyle = "#e0b449"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(1490, 14, 80, 66, 14) : ctx.rect(1490, 14, 80, 66); ctx.fill();
   ctx.fillStyle = "#12304f"; ctx.fillRect(1514, 30, 12, 34); ctx.fillRect(1536, 30, 12, 34);
 }
+let back = 0;   // oraliq kadrda dunyo necha piksel orqada turishi
 function drawBack() {   // osmon, manzara, to'siqlar va yer
   const toshkent = LOCATIONS[curLoc].theme === "tashkent", gt = g ? g.t : 0, ru = rule();
   buildScene();
@@ -1301,7 +1297,7 @@ function drawBack() {   // osmon, manzara, to'siqlar va yer
   if (!lite) MANZARA.near(ctx, scroll, toshkent ? 24 : 0);
   // shamol: chiziqlar yo'nalishi va kuchi hudud qoidasiga mos
   if (!lite || ru.wind || ru.lift) MANZARA.ambient(ctx, scroll, gt, ru.wind ? { k: Math.sin(gt / 70), up: 0 } : ru.lift ? { k: Math.sin(gt / 60), up: -Math.sin(gt / 60) } : null);
-  g.obs.forEach(o => { drawBottomOb(o); drawTopOb(o); });
+  ctx.save(); ctx.translate(back, 0); g.obs.forEach(o => { drawBottomOb(o); drawTopOb(o); }); ctx.restore();
   // yer
   if (!toshkent) MANZARA.ground(ctx, scroll);
   else if (okImg(IMG.ground)) {
@@ -1313,6 +1309,13 @@ function drawBack() {   // osmon, manzara, to'siqlar va yer
 }
 function draw() {
   if (["load", "map", "shop", "ach"].includes(scene)) return;   // to'liq ekranli menyu ustida: bekorga chizmaymiz
+  if (scene !== "play" && scene !== "pause") return drawFrame();
+  const y = g.y, sc = scroll, k = 1 - Math.min(1, acc);
+  g.y -= (g.y - g.py) * k; back = g.mv * k; scroll -= back;
+  drawFrame();
+  g.y = y; back = 0; scroll = sc;
+}
+function drawFrame() {
   ctx.clearRect(0, 0, W, H);
   const th = LOCATIONS[curLoc];
   ctx.fillStyle = th.sky[0]; ctx.fillRect(0, 0, W, H);
@@ -1330,9 +1333,10 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(HX, GROUND + 10, 92 - alt * 34, 13 - alt * 5, 0, 0, Math.PI * 2); ctx.fill();
   // tangalar, yuraklar
   const sx = Math.max(0.16, Math.abs(Math.cos(g.spin)));
+  ctx.save(); ctx.translate(back, 0);
   g.coins.forEach(c => ctx.drawImage(COIN_TEX, c.x - 38 * sx, c.y - 38, 76 * sx, 76));
   g.hearts.forEach(h => { if (okImg(IMG.heart)) ctx.drawImage(IMG.heart, h.x - 40, h.y - 34 + Math.sin(g.t / 15) * 6, 80, 68); });
-  drawTurbos();
+  drawTurbos(); ctx.restore();
   if (g.turbo > 0) {
     ctx.save();
     ctx.strokeStyle = "rgba(92, 242, 255, 0.35)"; ctx.lineWidth = 4;
@@ -1407,7 +1411,7 @@ const PATCH = {
 };
 const ICON = p => "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + p + "</svg>";
 function goMap() {
-  stopLoseAudio(); scene = "map"; newGame(); ensureDaily(); checkAch();
+  stopLoseAudio(); scene = "map"; newGame(); ensureDaily(); checkAch(); sendQueue(); wantRun(); syncName();
   const grid = $("grid"); grid.innerHTML = "";
   const add = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ""; grid.appendChild(e); return e; };
   const seen = Number(LS.get("ketmonSeen", totalScore)), next = nextLoc();
@@ -1432,9 +1436,9 @@ function goMap() {
   day.children[1].textContent = daily.done ? "Yangisi ertaga" : dailyText();
   day.children[2].textContent = daily.done ? st.streak + " kun ketma-ket" : daily.n + "/" + daily.goal + ", +" + fmtSom(dailyPay());
   if (go) { day.type = "button"; day.onclick = () => { curLoc = daily.loc; startGame(); }; }
-  const ab = add("button", "btn alt q-ach", "Yutuqlar<span></span>");
+  const ab = add("button", "btn alt q-ach", (REYT_URL ? "Reyting" : "Yutuqlar") + "<span></span>");
   ab.type = "button"; ab.onclick = goAch;
-  ab.lastChild.textContent = st.ach.length + "/" + ACH.length + (top3.length ? ", rekord " + top3[0] : "");
+  ab.lastChild.textContent = (REYT_URL ? "Yutuqlar " : "") + st.ach.length + "/" + ACH.length + (!REYT_URL && top3.length ? ", rekord " + top3[0] : "");
   const nav = add("div", "btns q-nav", "<a class='btn alt icon-b' href='index.html' aria-label='Bosh sahifa' title='Bosh sahifa'>" + ICON("<path d='M4 11l8-7 8 7v9h-5v-6H9v6H4z'/>") + "</a><button type='button' class='btn alt'>Qahramon</button><span class='snd'></span>");
   nav.children[1].onclick = goProfile;
   const sh = add("button", "btn q-shop", "Do'kon<span><img class='coin-ic' alt=''> <b></b></span>");
@@ -1446,7 +1450,12 @@ function goMap() {
 const DYES = ["anor", "nil", "firuza", "zar"];
 function goAch() {
   scene = "ach"; newGame();
-  $("achN").textContent = st.ach.length + "/" + ACH.length;
+  const rey = REYT_URL && achTab === "rey", n = st.ach.length + "/" + ACH.length;
+  $("achH").textContent = "Yutuqlar " + n; $("achH").hidden = !!REYT_URL; $("achTabs").hidden = !REYT_URL;
+  $("tAch").textContent = "Yutuqlar " + n; $("tAch").setAttribute("aria-pressed", !rey); $("tRey").setAttribute("aria-pressed", !!rey);
+  $("tAch").classList.toggle("on", !rey); $("tRey").classList.toggle("on", !!rey);
+  $("achTop").hidden = rey || !!REYT_URL; $("achGrid").hidden = rey; $("rey").hidden = $("reyLoc").hidden = !rey;
+  if (rey) { showScr("sAch"); renderReyt(); return; }
   renderTop3($("achTop"));
   const ol = $("achGrid"); ol.innerHTML = "";
   ACH.forEach((a, i) => {
@@ -1538,7 +1547,7 @@ function goShop() {
   renderShop();
   showScr("sShop");
 }
-function startGame() { stopLoseAudio(); ensureDaily(); newGame(); buildScene(); scene = "ready"; hideScr(); }
+function startGame() { stopLoseAudio(); ensureDaily(); const q = takeRun(); newGame(q ? q.seed : undefined); g.run = q && q.run; wantRun(); buildScene(); scene = "ready"; hideScr(); }
 function pauseGame() { if (scene === "play") { scene = "pause"; $("pauseInfo").textContent = LOCATIONS[curLoc].name + ", " + g.level + "-daraja, " + g.score + " ball"; $("pauseDay").textContent = daily.done ? "Bugungi vazifa bajarildi" : "Bugungi vazifa: " + dailyText() + " (" + daily.n + "/" + daily.goal + ")"; showScr("sPause"); } }
 function resumeGame() { if (scene === "pause") { scene = "play"; hideScr(); lastTime = 0; } }
 
@@ -1550,6 +1559,11 @@ $("bProfOk").onclick = () => {
 };
 $("bShopBack").onclick = goMap;
 $("bAchBack").onclick = goMap;
+$("tAch").onclick = () => { achTab = "ach"; goAch(); }; $("tRey").onclick = () => { achTab = "rey"; goAch(); };
+[["all", "Hamma hudud"], ...LOCATIONS.map(l => [l.theme, l.name])].forEach(q => $("reyLoc").add(new Option(q[1], q[0])));
+$("reyLoc").onchange = () => { reyLoc = $("reyLoc").value; renderReyt(); };
+if (REYT_URL) $("profNote").textContent = "Ism shu qurilmada saqlanadi. Umumiy reytingga qo'shilsangiz, u yerda hammaga ko'rinadi.";
+window.addEventListener("online", () => { sendQueue(); wantRun(); });
 $("bResume").onclick = resumeGame;
 $("bPauseMap").onclick = () => { saveRun(); goMap(); };
 $("bRetry").onclick = startGame;

@@ -1,8 +1,8 @@
 // Internetsiz ishlash. Sahifa va kod avval internetdan olinadi (yangilanish darrov ko'rinadi),
 // internet bo'lmasa yoki 4 soniyada kelmasa, saqlangan nusxadan. Rasm, ovoz va shrift avval saqlangan nusxadan.
 // Yangi rasm yoki ovoz qo'shilsa, uni FILES ro'yxatiga yozing va VERSION ni oshiring.
-const PREFIX = "uchar-ketmon-", VERSION = PREFIX + "1";
-const CORE = ["index.html", "ketmon.html", "ui.css", "manzara.js", "manifest.webmanifest"];
+const PREFIX = "uchar-ketmon-", VERSION = PREFIX + "2";
+const CORE = ["index.html", "ketmon.html", "ui.css", "manzara.js", "parvoz.js", "manifest.webmanifest"];
 const FILES = [
   "images/logo.svg", "images/belgi-180.png", "images/belgi-192.png", "images/belgi-512.png",
   "images/bg_far.webp", "images/bg_mid.webp", "images/coin.webp", "images/ground.webp", "images/heart.webp", "images/hero_1.webp", "images/hero_2.webp", "images/hero_3.webp", "images/hero_4.webp", "images/hero_5.webp", "images/ob_build.webp", "images/ob_crane.webp", "images/ob_tower.webp", "images/ob_truss.webp"
