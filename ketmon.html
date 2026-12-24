@@ -29,6 +29,7 @@
   .loc small { font-weight: normal; opacity: .85; font-size: calc(var(--u) * 1.0); }
   .loc.open { background: #e0b449; color: #2b1d12; border-color: #fff3c4; cursor: pointer; }
   .loc.lock { opacity: .5; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #5cf2ff; outline-offset: 2px; }
   .shop-top { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * 1); }
   .shop-top h2 { margin: 0; }
   .shop-bal { font: bold calc(var(--u) * 2) Arial, sans-serif; background: #1c466f; border: 2px solid #e0b449; border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); color: #ffd75e; display: inline-flex; align-items: center; gap: calc(var(--u) * .5); }
@@ -65,6 +66,32 @@
   .ov-stat-v { font: bold calc(var(--u) * 2.2) Georgia, serif; color: #ffd75e; margin: calc(var(--u) * .25) 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * .35); white-space: nowrap; }
   .ov-stat-v small { font-size: calc(var(--u) * 1.25); font-family: Arial, sans-serif; font-weight: bold; }
   .ov-stat-s { font: calc(var(--u) * 1.2) Arial, sans-serif; color: #cfe6ff; opacity: .85; }
+  /* kichik ekran (telefon): yozuv va tugmalar o'qiladigan, bosiladigan o'lchamda */
+  .small-ui .scr .panel { max-width: 98%; max-height: 98%; overflow-y: auto; }
+  .small-ui p, .small-ui label, .small-ui .small { font-size: 12px; }
+  .small-ui .btn { display: inline-flex; align-items: center; vertical-align: middle; font-size: 14px; min-height: 40px; padding: 8px 16px; }
+  .small-ui input { font-size: 16px; }
+  .small-ui #sMap .panel { width: 98% !important; padding: 6px 10px !important; }
+  .small-ui #sMap h2 { font-size: 19px; margin-bottom: 2px; }
+  .small-ui #sMap p { margin: 2px 0; }
+  .small-ui .loc { font-size: 12.5px; min-height: 46px; padding: 3px 2px; }
+  .small-ui .loc small { font-size: 11px; line-height: 1.05; opacity: 1; }
+  .small-ui .top3-box { margin: 3px 0; }
+  .small-ui .top3-lbl, .small-ui .top3-pill { font-size: 12px; }
+  .small-ui #sShop .panel { width: 98% !important; padding: 8px 12px; }
+  .small-ui .shop-top { margin-bottom: 6px; }
+  .small-ui .shop-bal { font-size: 14px; }
+  .small-ui .shop-side { width: 21%; padding: 4px; }
+  .small-ui #shopPrev { width: 100%; }
+  .small-ui .shop-tabs { margin-bottom: 6px; }
+  .small-ui .shop-tab { font-size: 13px; min-height: 40px; }
+  .small-ui .shop-item { padding: 5px 6px; gap: 6px; }
+  .small-ui .shop-name { font-size: 12px; white-space: normal; }
+  .small-ui .shop-price { font-size: 12px; }
+  .small-ui .shop-act { font-size: 12px; min-width: 54px; min-height: 40px; padding: 4px 7px; }
+  .small-ui .shop-swatch { width: 32px; height: 32px; }
+  .small-ui .ov-badge, .small-ui .ov-stat-k, .small-ui .ov-stat-s, .small-ui .ov-stat-v small { font-size: 12px; }
+  .small-ui .ov-stat-v { font-size: 17px; }
   #rotate { display: none; position: absolute; inset: 0; background: #0b1624; color: #ffd75e; align-items: center; justify-content: center; text-align: center; font: bold 20px Arial; padding: 20px; z-index: 9; }
   @media (orientation: portrait) and (max-width: 700px) { #rotate { display: flex; } }
 </style>
@@ -176,6 +203,7 @@ const SOUNDS = {
 
 // ===== RASM MA'LUMOTLARI (images/assets.json dan; 1600x900 fazo) =====
 const W = 1600, H = 900, GROUND = 747, GROUND_IMG_Y = 708;
+const HUD_H = 98, MIN_Y = HUD_H + 77;   // yuqori panel balandligi; qahramon undan yuqoriga chiqmaydi
 const HERO_W = 240, HERO_H = 187, HERO_SCALE = 0.78;
 const HIT = [ {x:118.9,y:49.7,r:38.3}, {x:101.0,y:113.0,r:29.9}, {x:219.5,y:127.6,r:20.1}, {x:26.3,y:166.6,r:11.0} ];
 const OB = {
@@ -351,7 +379,8 @@ function newGame() {
 
 function spawnPair() {
   const gap = Math.max(300, 340 - (g.level - 1) * 6);
-  const gapTop = 110 + Math.random() * (GROUND - gap - 150 - 110);
+  const minTop = HUD_H + 52;   // yuqori to'siq panel ostidan ko'rinib tursin
+  const gapTop = minTop + Math.random() * (GROUND - gap - 120 - minTop);
   const gapBot = gapTop + gap;
   const tk = TOPS[Math.floor(Math.random() * TOPS.length)];
   const bk = BOTS[Math.floor(Math.random() * BOTS.length)];
@@ -426,12 +455,17 @@ function hurt() {
   playSound("hit");
 }
 
+// yig'ilgan pul va ballni saqlaydi (yutqazganda va pauzadan xaritaga chiqqanda)
+function saveRun() {
+  coinsTotal += g.runCoins; LS.set("ketmonCoins", coinsTotal);
+  if (g.score > 0) { top3.push(g.score); top3.sort((a, b) => b - a); top3 = top3.slice(0, 3); LS.set("ketmonTop3", top3); }
+}
+
 function gameOver() {
   scene = "over"; overAt = performance.now();
   playSound("lose");
-  coinsTotal += g.runCoins; LS.set("ketmonCoins", coinsTotal);
   const prevBest = top3.length ? top3[0] : 0;
-  if (g.score > 0) { top3.push(g.score); top3.sort((a, b) => b - a); top3 = top3.slice(0, 3); LS.set("ketmonTop3", top3); }
+  saveRun();
   $("ovRec").style.display = g.score > 0 && g.score > prevBest ? "inline-block" : "none";
   $("ovScore").textContent = String(g.score);
   $("ovLvl").textContent = LOCATIONS[curLoc].name + " • Daraja " + g.level;
@@ -479,7 +513,7 @@ function update(dt) {
   g.turbos = g.turbos.filter(tb => tb.x > -80);
 
   // ship: shift: ceiling
-  if (g.y < 80) { g.y = 80; if (g.vy < 0) g.vy = 0; }
+  if (g.y < MIN_Y) { g.y = MIN_Y; if (g.vy < 0) g.vy = 0; }
 
   const cs = heroCircles();
   // yer
@@ -872,86 +906,54 @@ function drawThemedTopOb(o, th) {
   ctx.restore();
 }
 function drawChoponArt(c, item) {
-  const dark = item.id === "chopon_red" ? "#6b111c" : (item.id === "chopon_green" ? "#0d472e" : "#7d5509");
-  const lit  = item.id === "chopon_red" ? "#d9384a" : (item.id === "chopon_green" ? "#29a36f" : "#f5c842");
-  const pat  = item.id === "chopon_red" ? "#ffe394" : (item.id === "chopon_green" ? "#d4f7dc" : "#fff7d1");
-  c.save();
-  // asosiy tana va etak silueti (qo'l va shimni yopmaydi)
-  const bodyPath = () => {
-    c.beginPath();
-    c.moveTo(-22, -19);
-    c.lineTo(1, -3);
-    c.lineTo(4, 11);
-    c.lineTo(-9, 25);
-    c.lineTo(-22, 36);
-    c.lineTo(-33, 66);
-    c.lineTo(-54, 60);
-    c.lineTo(-71, 47);
-    c.lineTo(-43, 2);
-    c.closePath();
-  };
-  c.save();
-  bodyPath();
-  const bg = c.createLinearGradient(-60, -15, 5, 60);
-  bg.addColorStop(0, lit); bg.addColorStop(0.55, item.color); bg.addColorStop(1, dark);
-  c.fillStyle = bg; c.fill();
-  c.clip();
-  // mato naqshlari (beqasam yo'l / ikat romb / zardo'zi)
-  if (item.id === "chopon_red") {
-    c.strokeStyle = pat; c.lineWidth = 2.2;
-    for (let x = -72; x <= 12; x += 9) {
-      c.globalAlpha = 0.5;
-      c.beginPath(); c.moveTo(x, -22); c.lineTo(x - 16, 70); c.stroke();
-    }
-  } else if (item.id === "chopon_green") {
-    c.fillStyle = pat; c.globalAlpha = 0.45;
-    for (let y = -12; y <= 62; y += 14) {
-      for (let x = -66; x <= 4; x += 14) {
-        const ox = x + ((y / 14) % 2) * 7;
+  const red = item.id === "chopon_red", green = item.id === "chopon_green";
+  const dark = red ? "#6b111c" : (green ? "#0d472e" : "#7d5509");
+  const lit  = red ? "#d9384a" : (green ? "#29a36f" : "#f5c842");
+  const pat  = red ? "#ffe394" : (green ? "#d4f7dc" : "#fff7d1");
+  const INK = "#241810";
+  // rasmdagi asl kiyim konturi bo'yicha: uzoq yeng, tana va etak, yaqin yeng
+  const farSleeve = new Path2D("M6 -7 L14 -9 Q21 -5 23 3 Q29 13 38 19 Q30 22 27 30 Q18 28 10 22 L2 8 Z");
+  const body = new Path2D("M-18 -23 Q-31 -16 -40 0 Q-49 8 -49 18 Q-59 25 -72 42 Q-65 60 -40 68 Q-33 58 -30 46 Q-25 39 -14 39 L4 34 L13 23 Q12 8 8 -5 L4 4 Q-4 -10 -18 -23 Z");
+  const nearSleeve = new Path2D("M-22 -13 Q-31 -4 -29 10 Q-26 27 -11 38 Q-4 42 4 41 Q5 32 13 27 Q3 19 -5 8 Q-10 -8 -22 -13 Z");
+  const cloth = (path, x0, y0, x1, y1) => {
+    c.save();
+    c.clip(path);
+    const gr = c.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, lit); gr.addColorStop(0.55, item.color); gr.addColorStop(1, dark);
+    c.fillStyle = gr; c.fillRect(-80, -30, 125, 105);
+    // mato naqshlari (beqasam yo'l / ikat romb / zardo'zi)
+    if (red) {
+      c.strokeStyle = pat; c.lineWidth = 2.2; c.globalAlpha = 0.5;
+      for (let x = -80; x <= 60; x += 9) { c.beginPath(); c.moveTo(x, -26); c.lineTo(x - 16, 72); c.stroke(); }
+    } else if (green) {
+      c.fillStyle = pat; c.globalAlpha = 0.45;
+      for (let row = 0; row < 8; row++) for (let x = -76; x <= 40; x += 14) {
+        const ox = x + (row % 2) * 7, y = -20 + row * 13;
         c.beginPath(); c.moveTo(ox, y - 4); c.lineTo(ox + 4, y); c.lineTo(ox, y + 4); c.lineTo(ox - 4, y); c.closePath(); c.fill();
       }
+    } else {
+      c.strokeStyle = pat; c.lineWidth = 1.8; c.globalAlpha = 0.6;
+      for (let d = -120; d <= 60; d += 14) {
+        c.beginPath(); c.moveTo(d, -26); c.lineTo(d + 52, 72); c.stroke();
+        c.beginPath(); c.moveTo(d + 52, -26); c.lineTo(d, 72); c.stroke();
+      }
     }
-  } else {
-    c.strokeStyle = pat; c.lineWidth = 1.8; c.globalAlpha = 0.65;
-    for (let d = -80; d <= 50; d += 14) {
-      c.beginPath(); c.moveTo(d, -22); c.lineTo(d + 50, 72); c.stroke();
-      c.beginPath(); c.moveTo(d + 50, -22); c.lineTo(d, 72); c.stroke();
-    }
-  }
-  c.restore();
-  bodyPath();
-  c.strokeStyle = "#241810"; c.lineWidth = 2.2; c.stroke();
-
-  // o'ng yeng (qo'l bilagigacha yetadi, barmoqlarni yopmaydi)
-  const sleevePath = () => {
-    c.beginPath();
-    c.moveTo(-10, -14);
-    c.lineTo(6, -11);
-    c.lineTo(34, 15);
-    c.lineTo(23, 26);
-    c.lineTo(-2, 8);
-    c.lineTo(-15, 2);
-    c.closePath();
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 2; c.stroke(path);
+  };
+  const band = (d, w) => {
+    const p = new Path2D(d);
+    c.strokeStyle = INK; c.lineWidth = w + 2; c.stroke(p);
+    c.strokeStyle = item.trim; c.lineWidth = w; c.stroke(p);
   };
   c.save();
-  sleevePath();
-  const sg = c.createLinearGradient(-12, -14, 30, 26);
-  sg.addColorStop(0, lit); sg.addColorStop(0.65, item.color); sg.addColorStop(1, dark);
-  c.fillStyle = sg; c.fill();
-  c.clip();
-  c.strokeStyle = pat; c.lineWidth = 2; c.globalAlpha = 0.55;
-  c.beginPath(); c.moveTo(20, 4); c.lineTo(32, 16); c.moveTo(14, 9); c.lineTo(26, 21); c.stroke();
-  c.restore();
-  sleevePath();
-  c.strokeStyle = "#241810"; c.lineWidth = 2; c.stroke();
-
-  // yoqa bezagi va belbog'
-  c.strokeStyle = item.trim; c.lineWidth = 4; c.lineCap = "round";
-  c.beginPath(); c.moveTo(-21, -18); c.lineTo(1, -2); c.lineTo(-10, 24); c.stroke();
-  c.strokeStyle = "#241810"; c.lineWidth = 5.5;
-  c.beginPath(); c.moveTo(-45, 21); c.quadraticCurveTo(-28, 30, -13, 33); c.stroke();
-  c.strokeStyle = item.trim; c.lineWidth = 3.5;
-  c.beginPath(); c.moveTo(-45, 21); c.quadraticCurveTo(-28, 30, -13, 33); c.stroke();
+  c.lineCap = "round"; c.lineJoin = "round";
+  cloth(farSleeve, 5, -8, 32, 28);
+  cloth(body, -50, -15, -10, 65);
+  band("M-17 -20 Q-5 -9 2 5 L7 17", 3);        // yoqa
+  band("M-48 19 Q-34 31 -14 34", 3);           // belbog'
+  cloth(nearSleeve, -26, -12, 6, 40);
+  band("M11 27.5 Q4 32 3.5 39", 2);            // yeng uchi
   c.restore();
 }
 function drawKetmonArt(c, item) {
@@ -1126,7 +1128,7 @@ function drawHUD() {
   drawText(String(g.score), W / 2, 68, 60, "#ffd75e");
   drawText("Daraja " + g.level, W / 2 + 150, 62, 28, "#cfe6ff", "left");
   ctx.drawImage(COIN_TEX, 1086, 16, 60, 60);
-  drawText(fmtSom(coinsTotal + g.runCoins), 1154, 62, 30, "#fff", "left");
+  drawText(fmtSom(coinsTotal + (scene === "over" ? 0 : g.runCoins)), 1154, 62, 30, "#fff", "left");
   if (g.turbo > 0) {
     ctx.save();
     ctx.fillStyle = "#0d2a48"; ctx.strokeStyle = "#5cf2ff"; ctx.lineWidth = 3;
@@ -1239,9 +1241,9 @@ function goMap() {
   renderTop3($("mapInfo"));
   const grid = $("grid"); grid.innerHTML = "";
   LOCATIONS.forEach((loc, idx) => {
-    const d = document.createElement("div");
-    d.className = "loc open";
-    d.innerHTML = loc.name + "<small>" + loc.sub + " ▶</small>";
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "loc open";
+    d.innerHTML = loc.name + "<small>" + loc.sub + "&nbsp;▶</small>";
     d.onclick = () => { curLoc = idx; startGame(); };
     grid.appendChild(d);
   });
@@ -1346,7 +1348,7 @@ $("bShop").onclick = goShop;
 $("bShopBack").onclick = goMap;
 $("bChange").onclick = goProfile;
 $("bResume").onclick = resumeGame;
-$("bPauseMap").onclick = goMap;
+$("bPauseMap").onclick = () => { saveRun(); goMap(); };
 $("bRetry").onclick = startGame;
 $("bOverMap").onclick = goMap;
 
@@ -1355,7 +1357,10 @@ window.addEventListener("keydown", e => {
   unlockAudio();
   if (e.target && e.target.tagName === "INPUT") { if (e.key === "Enter" && scene === "profile") $("bProfOk").click(); return; }
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+    const el = e.target && e.target.tagName;
+    if (scene !== "play" && scene !== "ready" && (scene !== "over" || el === "BUTTON" || el === "A")) return;   // menyuda tugmalar o'zi ishlasin
     e.preventDefault();
+    if (e.repeat) return;   // bosib turish uchirmaydi
     if (scene === "over" && performance.now() - overAt > 600) startGame(); else flap();
   } else if (e.code === "KeyP" || e.code === "Escape") {
     if (scene === "play") pauseGame(); else if (scene === "pause") resumeGame();
@@ -1371,7 +1376,7 @@ canvas.addEventListener("pointerdown", e => {
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
 
-function fit() { document.documentElement.style.setProperty("--u", ($("stage").clientWidth / 100) + "px"); }
+function fit() { $("stage").classList.toggle("small-ui", $("stage").clientWidth < 900); document.documentElement.style.setProperty("--u", ($("stage").clientWidth / 100) + "px"); }
 window.addEventListener("resize", fit); fit();
 
 // ===== YUKLASH =====
