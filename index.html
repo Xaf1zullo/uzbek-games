@@ -6,6 +6,23 @@
 <title>Uchar ketmon | O'zbek o'yinlari</title>
 <meta name="description" content="Ketmonda 14 hudud ustidan uching, tanga yig'ing va O'zbekiston quroqini tiking. Brauzerda, bepul.">
 <meta name="theme-color" content="#87C6E8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/belgi-192.png" type="image/png">
+<link rel="apple-touch-icon" href="images/belgi-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uchar ketmon">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="O'zbek o'yinlari">
+<meta property="og:locale" content="uz_UZ">
+<meta property="og:title" content="Uchar ketmon">
+<meta property="og:description" content="Ketmonda 14 hudud ustidan uching, tanga yig'ing va O'zbekiston quroqini tiking. Brauzerda, bepul.">
+<meta property="og:url" content="https://xaf1zullo.github.io/uzbek-games/">
+<meta property="og:image" content="https://xaf1zullo.github.io/uzbek-games/images/havola.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Uchar ketmon: bola ketmonda Samarqand ustidan uchmoqda">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
@@ -30,6 +47,10 @@
   h1 img { width: min(100%, 60vh, 540px); height: auto; }
   .lead { margin: 18px 0 20px; max-width: 40ch; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.3; }
   .btn { --fs-b: 26px; --tap: 60px; padding: 0 1.5em; }
+  .go { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn[hidden] { display: none; }
+  .how { margin: 14px 0 0; max-width: 40ch; padding: .5em .8em; border-radius: .4em; background: #fff; font-size: 18px; line-height: 1.3; }
+  .how[hidden] { display: none; }
   .hero { align-self: center; justify-self: center; width: min(100%, 440px); height: auto; margin-bottom: 30vh; animation: fly .8s cubic-bezier(.2,.8,.3,1) both, bob 3.2s .8s ease-in-out infinite alternate; }
   @keyframes fly { from { transform: translate(-70vw, 18vh) rotate(-16deg); } }
   @keyframes bob { to { transform: translateY(-14px) rotate(-3deg); } }
@@ -59,7 +80,11 @@
   <div class="text">
     <h1><img src="images/logo.svg" alt="Uchar ketmon" width="282" height="126"></h1>
     <p class="lead" id="lead">Ketmonga mining, 14 hudud ustidan uching va O'zbekiston quroqini bo'lak‑bo'lak tiking.</p>
-    <a class="btn" href="ketmon.html">O'ynash</a>
+    <div class="go">
+      <a class="btn" href="ketmon.html">O'ynash</a>
+      <button class="btn alt" id="bInstall" type="button" hidden>O'rnatish</button>
+    </div>
+    <p class="how" id="how" role="status" hidden></p>
   </div>
   <img class="hero" src="images/hero_3.webp" alt="" width="240" height="187">
 </main>
@@ -73,6 +98,23 @@
         (open >= 14 ? "14 hududning hammasi ochiq." : open ? "14 hududdan " + open + " tasi tikildi." : "Yana uchamizmi?");
     }
   } catch (e) {}
+
+  // O'rnatish: brauzer taklif qilsa, uning oynasi ochiladi; iPhone'da yo'l-yo'riq ko'rsatiladi
+  const bi = document.getElementById("bInstall"), how = document.getElementById("how"); let ask = null;
+  const say = t => { how.textContent = t; how.hidden = false; };
+  const installed = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; bi.hidden = false; });
+  window.addEventListener("appinstalled", () => { bi.hidden = true; say("O'rnatildi. O'yinni endi telefon yoki kompyuter ekranidagi belgidan oching."); });
+  if (ios && !installed) bi.hidden = false;
+  bi.onclick = async () => {
+    if (!ask) { say("Brauzerdagi Ulashish belgisini bosing, keyin \u201cAdd to Home Screen\u201d (\u201cНа экран Домой\u201d) ni tanlang."); return; }
+    const p = ask; ask = null; bi.hidden = true;   // taklifni bir marta ishlatish mumkin
+    p.prompt(); await p.userChoice;
+  };
+
+  // internetsiz ishlash (sw.js)
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>

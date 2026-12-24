@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14284F">
 <title>Uchar ketmon</title>
+<meta name="description" content="Ketmonda 14 hudud ustidan uching, tanga yig'ing va O'zbekiston quroqini tiking. Brauzerda, bepul.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/belgi-192.png" type="image/png">
+<link rel="apple-touch-icon" href="images/belgi-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uchar ketmon">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="O'zbek o'yinlari">
+<meta property="og:locale" content="uz_UZ">
+<meta property="og:title" content="Uchar ketmon">
+<meta property="og:description" content="Ketmonda 14 hudud ustidan uching, tanga yig'ing va O'zbekiston quroqini tiking. Brauzerda, bepul.">
+<meta property="og:url" content="https://xaf1zullo.github.io/uzbek-games/ketmon.html">
+<meta property="og:image" content="https://xaf1zullo.github.io/uzbek-games/images/havola.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Uchar ketmon: bola ketmonda Samarqand ustidan uchmoqda">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
@@ -142,6 +160,7 @@
   .over.rec .ov-score { color: var(--ink); background-color: var(--zar); }
   .ov-score b { font: 800 max(64px, calc(var(--u) * 11))/.8 var(--font); font-variant-numeric: tabular-nums; }
   .over .cloth-in { flex: 1; min-width: 0; }
+  #bShare { margin-top: .5em; }
   .ov-new { font-weight: 800; color: var(--anor); font-size: var(--fs-b); }
   #sOver p:empty { display: none; }
   #ovTotal { color: var(--ink-2); margin-left: .5em; }
@@ -210,7 +229,7 @@
 
     <div class="scr" id="sOver">
       <div class="cloth over" id="ovBox">
-        <div class="ov-score"><b id="ovScore">0</b>ball<span id="ovLvl"></span></div>
+        <div class="ov-score"><b id="ovScore">0</b>ball<span id="ovLvl"></span><button class="btn alt" id="bShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>Ulashish</button></div>
         <div class="cloth-in">
           <h2 id="ovTitle">Yutqazdingiz</h2>
           <p class="ov-new" id="ovNew"></p>
@@ -801,11 +820,52 @@ function gameOver() {
   renderTop3($("ovTop"), g.score);
 }
 
+// ===== NATIJANI ULASHISH =====
+// Rasm natija oynasi ochilganda tayyorlanadi: brauzer ulashishga faqat bosishdan keyin darhol ruxsat beradi.
+let card = null;   // { file, text }
+const SITE = new URL("./", location.href).href;
+function makeCard() {
+  const cv = document.createElement("canvas"), c = cv.getContext("2d"), loc = LOCATIONS[curLoc], score = g.score, obs = g.obs;
+  card = { file: null, text: "Uchar ketmon: " + loc.name + " ustida " + score + " ball to'pladim. Siz-chi?" };
+  const mine = card; cv.width = 1280; cv.height = 720;
+  g.obs = []; ctx.save(); drawBack(); ctx.restore(); g.obs = obs;   // to'siqsiz toza manzara
+  c.drawImage(canvas, 0, 0, 1280, 720); draw();
+  const txt = (t, x, y, size, col, max) => {
+    c.font = "800 " + size + "px 'Sofia Sans Condensed', 'Arial Narrow', Arial, sans-serif"; c.lineJoin = "round"; c.lineWidth = size / 6; c.strokeStyle = "#14284F"; c.fillStyle = col;
+    c.strokeText(t, x, y, max); c.fillText(t, x, y, max); return Math.min(max || 1e4, c.measureText(t).width);
+  };
+  const logo = document.querySelector("#sLoad img"); if (okImg(logo)) c.drawImage(logo, 56, 44, 246, 110);
+  const w = txt(String(score), 60, 400, 260, "#ffd75e"); txt("ball", 60 + w + 26, 400, 96, "#fff");
+  txt(loc.name + ", " + g.level + "-daraja", 60, 494, 62, "#fff", 640);
+  c.save(); c.translate(945, 330); c.rotate(-0.1); c.scale(2.7, 2.7);
+  const im = IMG["hero_" + (hero ? heroIndex(hero.age) : 3)]; if (okImg(im)) c.drawImage(im, -HERO_W / 2, -HERO_H / 2, HERO_W, HERO_H);
+  drawHeroCosmetics(c); c.restore();
+  // pastda jiyak va manzil
+  c.fillStyle = "#14284F"; c.fillRect(0, 632, 1280, 88);
+  for (let x = 0, i = 0; x < 1280; x += 32, i++) { c.fillStyle = ["#D9435C", "#F5B92E", "#25A0A0", "#fff"][i % 4]; c.beginPath(); c.moveTo(x, 632); c.lineTo(x + 16, 606); c.lineTo(x + 32, 632); c.closePath(); c.fill(); }
+  c.fillStyle = "#fff"; c.font = "700 40px 'Sofia Sans Condensed', 'Arial Narrow', Arial, sans-serif"; c.fillText(SITE.replace(/^https?:\/\/|\/$/g, ""), 60, 690);
+  cv.toBlob(b => { if (b) mine.file = new File([b], "uchar-ketmon-" + score + ".jpg", { type: "image/jpeg" }); }, "image/jpeg", 0.88);
+  return cv;
+}
+async function shareRun() {
+  if (!card) return;
+  const text = card.text, full = text + "\n" + SITE;
+  try {
+    if (navigator.share) {
+      const withPic = card.file && navigator.canShare && navigator.canShare({ files: [card.file] });
+      await navigator.share(withPic ? { files: [card.file], text: full } : { title: "Uchar ketmon", text, url: SITE });
+      return;
+    }
+  } catch (e) { if (e.name === "AbortError") return; }   // o'yinchi oynani yopdi
+  try { await navigator.clipboard.writeText(full); toast("Natija va havola nusxalandi", "Do'stingizga yuboring"); }
+  catch (e) { window.open("https://t.me/share/url?url=" + encodeURIComponent(SITE) + "&text=" + encodeURIComponent(text), "_blank", "noopener"); }
+}
+
 function updateFall(dt) {
   g.fallT += dt; g.t += dt;
   g.vy = Math.min(17, g.vy + 0.75 * dt); g.y += g.vy * dt; g.rot += (g.y < GROUND - 60 ? 0.085 : 0) * dt;
   if (g.y > GROUND - 46) { g.y = GROUND - 46; if (g.vy > 5) { spawnParts(HX, GROUND - 14, 12, "#e9d3a8"); g.shake = 10; } g.vy = g.vy > 5 ? -g.vy * 0.34 : 0; }
-  if (g.fallT > 62) { scene = "over"; overAt = performance.now(); showScr("sOver"); }
+  if (g.fallT > 62) { scene = "over"; overAt = performance.now(); showScr("sOver"); makeCard(); }
 }
 function update(dt) {
   if (g && g.shake > 0) g.shake = Math.max(0, g.shake - dt);
@@ -1228,24 +1288,15 @@ function drawHUD() {
   ctx.fillStyle = "#e0b449"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(1490, 14, 80, 66, 14) : ctx.rect(1490, 14, 80, 66); ctx.fill();
   ctx.fillStyle = "#12304f"; ctx.fillRect(1514, 30, 12, 34); ctx.fillRect(1536, 30, 12, 34);
 }
-function draw() {
-  if (["load", "map", "shop", "ach"].includes(scene)) return;   // to'liq ekranli menyu ustida: bekorga chizmaymiz
-  ctx.clearRect(0, 0, W, H);
-  const th = LOCATIONS[curLoc];
-  ctx.fillStyle = th.sky[0]; ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  if (g && g.shake > 0 && !CALM) {
-    const m = g.shake * 0.85;
-    ctx.translate((Math.random() - 0.5) * 2 * m, (Math.random() - 0.5) * 2 * m);
-  }
+function drawBack() {   // osmon, manzara, to'siqlar va yer
+  const toshkent = LOCATIONS[curLoc].theme === "tashkent", gt = g ? g.t : 0, ru = rule();
   buildScene();
-  const toshkent = th.theme === "tashkent", gt = g ? g.t : 0, ru = rule();
   if (toshkent) {
     drawMirrored(IMG.bg_far, scroll * 0.12, 0, 1600, 900);
     MANZARA.clouds(ctx, scroll, gt, 0.6);
     drawMirrored(IMG.bg_mid, scroll * 0.45, 297, 1490, 480);
   } else MANZARA.bg(ctx, scroll, gt, dayPhase()[2]);
-  if (!g) { ctx.restore(); return; }
+  if (!g) return;
   drawDaylight();
   if (!lite) MANZARA.near(ctx, scroll, toshkent ? 24 : 0);
   // shamol: chiziqlar yo'nalishi va kuchi hudud qoidasiga mos
@@ -1259,6 +1310,20 @@ function draw() {
   } else { ctx.fillStyle = "#7a5230"; ctx.fillRect(0, GROUND, W, H - GROUND); }
   const dark = dayPhase()[2];
   if (dark > 0) { ctx.fillStyle = "rgba(16,18,64," + 0.38 * dark + ")"; ctx.fillRect(0, GROUND, W, H - GROUND); }
+}
+function draw() {
+  if (["load", "map", "shop", "ach"].includes(scene)) return;   // to'liq ekranli menyu ustida: bekorga chizmaymiz
+  ctx.clearRect(0, 0, W, H);
+  const th = LOCATIONS[curLoc];
+  ctx.fillStyle = th.sky[0]; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (g && g.shake > 0 && !CALM) {
+    const m = g.shake * 0.85;
+    ctx.translate((Math.random() - 0.5) * 2 * m, (Math.random() - 0.5) * 2 * m);
+  }
+  const ru = rule();
+  drawBack();
+  if (!g) { ctx.restore(); return; }
   // qahramon soyasi: balandlikni sezishga yordam beradi
   const alt = Math.max(0, Math.min(1, (GROUND - g.y) / 560));
   ctx.fillStyle = "rgba(24,16,40," + (0.34 - alt * 0.22) + ")";
@@ -1489,6 +1554,7 @@ $("bResume").onclick = resumeGame;
 $("bPauseMap").onclick = () => { saveRun(); goMap(); };
 $("bRetry").onclick = startGame;
 $("bOverMap").onclick = goMap;
+$("bShare").onclick = shareRun;
 
 // ===== BOSHQARUV =====
 window.addEventListener("keydown", e => {
@@ -1536,6 +1602,9 @@ Promise.all(FILES.map(n => new Promise(res => {
 });
 newGame();
 requestAnimationFrame(loop);
+
+// internetsiz ishlash (sw.js)
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>
