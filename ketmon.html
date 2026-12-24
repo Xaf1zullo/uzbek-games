@@ -28,7 +28,7 @@
   .loc { padding: calc(var(--u) * .65) calc(var(--u) * .55); border-radius: calc(var(--u) * .9); background: #1c466f; border: 2px solid #2f6f9f; font: bold calc(var(--u) * 1.25) Arial, sans-serif; min-height: calc(var(--u) * 5.2); display: flex; flex-direction: column; justify-content: center; gap: 2px; line-height: 1.15; }
   .loc small { font-weight: normal; opacity: .85; font-size: calc(var(--u) * 1.0); }
   .loc.open { background: #e0b449; color: #2b1d12; border-color: #fff3c4; cursor: pointer; }
-  .loc.lock { opacity: .5; }
+  .loc.lock { opacity: .65; color: #f6e7c1; }
   button:focus-visible, a:focus-visible { outline: 3px solid #5cf2ff; outline-offset: 2px; }
   .shop-top { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * 1); }
   .shop-top h2 { margin: 0; }
@@ -161,6 +161,7 @@
     <div class="scr" id="sOver">
       <div class="panel ov-panel">
         <div class="ov-badge" id="ovRec" style="display:none">★ Yangi rekord!</div>
+        <div class="ov-badge" id="ovNew" style="display:none"></div>
         <h2>Yutqazdingiz!</h2>
         <div class="ov-stats">
           <div class="ov-stat"><div class="ov-stat-k">Ball</div><div class="ov-stat-v" id="ovScore">0</div><div class="ov-stat-s" id="ovLvl">Daraja 1</div></div>
@@ -230,7 +231,26 @@ const LOCATIONS = [
   { name: "Andijon",          sub: "Bobur bog'i • Charxpalak",sky: ["#74cdf4","#e4faed"], hill: "#6d9c7a", gnd: "#5f4328", rim: "#4aa34b", theme: "andijon" },
   { name: "Namangan",         sub: "Gullar bog'i • Chortoq",sky: ["#79ccf5","#fceaf4"], hill: "#7b9ab5", gnd: "#5c422c", rim: "#4fa84b", theme: "namangan" }
 ];
+// Hududlarning o'z sharti va ochilishi uchun kerak bo'lgan jami ball
+const RULES = {
+  tashkent:  { need: 0,   txt: "Oddiy parvoz" },
+  chimyon:   { need: 0,   txt: "Tog' havosi: sekinroq tushasiz", grav: 0.5, flap: -9.2 },
+  river:     { need: 0,   txt: "Daryo shamoli: tezlik o'zgarib turadi", wind: 0.2 },
+  zomin:     { need: 15,  txt: "Tor yo'l, lekin tanga ko'p", gap: -25, coin: 0.25 },
+  samarkand: { need: 30,  txt: "Ipak yo'li: tanga ko'p, to'siqlar zichroq", coin: 0.25, space: 600 },
+  bukhara:   { need: 50,  txt: "Baland minoralar: yo'l tepada", place: "high" },
+  navoiy:    { need: 75,  txt: "Cho'l jaziramasi: ketmon og'irroq", grav: 0.78, flap: -12 },
+  qashqa:    { need: 105, txt: "To'siqlar juda zich", space: 540 },
+  surxon:    { need: 140, txt: "Tog' daralari: goh tepada, goh pastda", place: "zigzag" },
+  khiva:     { need: 180, txt: "Tez parvoz, har tanga ikki barobar", speed: 0.9, coinVal: 2 },
+  aral:      { need: 225, txt: "Orol shamoli: goh ko'taradi, goh bosadi", lift: 0.16 },
+  fergana:   { need: 275, txt: "Turbo tez-tez chiqadi, yo'l torroq", gap: -20, turbo: true },
+  andijon:   { need: 330, txt: "Charxpalak: to'siqlar harakatlanadi", move: true },
+  namangan:  { need: 400, txt: "Gullar bog'i: yurak ko'p, hammasi harakatda", move: true, heart: 0.2, speed: 0.4 }
+};
+const ALL_OPEN = 400;
 let curLoc = 0;
+const rule = () => RULES[LOCATIONS[curLoc].theme];
 const SOM_RATE = 1000;
 function fmtSomNum(n) { return String(Math.round((Number(n) || 0) * SOM_RATE)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 function fmtSom(n) { return fmtSomNum(n) + " so'm"; }
@@ -281,6 +301,8 @@ const LS = {
 let hero = LS.get("ketmonHero", null);
 if (!hero || typeof hero.name !== "string") hero = null;
 let top3 = LS.get("ketmonTop3", []); if (!Array.isArray(top3)) top3 = [];
+let totalScore = LS.get("ketmonTotal", null);   // barcha o'yinlardagi jami ball (hududlarni ochadi)
+if (typeof totalScore !== "number") { totalScore = hero ? ALL_OPEN : 0; LS.set("ketmonTotal", totalScore); }   // eski o'yinchilarda hamma hudud ochiq qoladi
 let coinsTotal = Number(LS.get("ketmonCoins", 0)) || 0;
 
 // ===== DO'KON MA'LUMOTLARI (TODO: haqiqiy sprite rasmlar qo'shish) =====
@@ -291,15 +313,15 @@ const SHOP_CATS = [
 ];
 const SHOP_ITEMS = [
   { id: "doppi_red",    cat: "doppi",  name: "Baxmal do'ppi",    price: 20,  color: "#9e1b32", trim: "#ffd75e", icon: "♦" },
-  { id: "doppi_green",  cat: "doppi",  name: "Marg'ilon do'ppi", price: 50,  color: "#1c7c48", trim: "#f5f5f5", icon: "❖" },
-  { id: "doppi_gold",   cat: "doppi",  name: "Zardo'zi do'ppi",  price: 120, color: "#d49b1a", trim: "#1c5a99", icon: "★" },
-  { id: "doppi_royal",  cat: "doppi",  name: "Shohona do'ppi",   price: 200, color: "#4e2a84", trim: "#ffd75e", icon: "✦" },
+  { id: "doppi_green",  cat: "doppi",  name: "Marg'ilon do'ppi", price: 60,  color: "#1c7c48", trim: "#f5f5f5", icon: "❖" },
+  { id: "doppi_gold",   cat: "doppi",  name: "Zardo'zi do'ppi",  price: 150, color: "#d49b1a", trim: "#1c5a99", icon: "★" },
+  { id: "doppi_royal",  cat: "doppi",  name: "Shohona do'ppi",   price: 350, color: "#4e2a84", trim: "#ffd75e", icon: "✦" },
   { id: "chopon_red",   cat: "chopon", name: "Alvon chopon",     price: 40,  color: "#b22234", trim: "#ffd75e", icon: "◆" },
-  { id: "chopon_green", cat: "chopon", name: "Zumrad chopon",    price: 90,  color: "#1b7a52", trim: "#f6e7c1", icon: "❀" },
-  { id: "chopon_gold",  cat: "chopon", name: "Zardo'zi chopon",  price: 180, color: "#c9921a", trim: "#fff3c4", icon: "♛" },
+  { id: "chopon_green", cat: "chopon", name: "Zumrad chopon",    price: 130, color: "#1b7a52", trim: "#f6e7c1", icon: "❀" },
+  { id: "chopon_gold",  cat: "chopon", name: "Zardo'zi chopon",  price: 400, color: "#c9921a", trim: "#fff3c4", icon: "♛" },
   { id: "ketmon_copper",cat: "ketmon", name: "Mis ketmon",       price: 30,  color: "#c86d3b", trim: "#ffe0b2", icon: "▲" },
-  { id: "ketmon_silver",cat: "ketmon", name: "Kumush ketmon",    price: 85,  color: "#cfd8dc", trim: "#ffffff", icon: "◈" },
-  { id: "ketmon_gold",  cat: "ketmon", name: "Oltin ketmon",     price: 160, color: "#f5c400", trim: "#fff8c6", icon: "☀" }
+  { id: "ketmon_silver",cat: "ketmon", name: "Kumush ketmon",    price: 110, color: "#cfd8dc", trim: "#ffffff", icon: "◈" },
+  { id: "ketmon_gold",  cat: "ketmon", name: "Oltin ketmon",     price: 300, color: "#f5c400", trim: "#fff8c6", icon: "☀" }
 ];
 let shop = LS.get("ketmonShop", null);
 if (!shop || typeof shop !== "object") shop = {};
@@ -372,34 +394,52 @@ function playSound(kind) {
 let scene = "load";   // load | profile | map | ready | play | pause | over
 let g = null, scroll = 0, lastTime = 0, overAt = 0;
 
+// ===== QIYINLIK =====
+const MOVE_LEVEL = 11;   // shu darajadan (100 ball) to'siqlar harakatlana boshlaydi
+function speedFor(lv) { return Math.min(8.5, 4.6 + (lv - 1) * 0.4) + Math.min(1.5, Math.max(0, lv - MOVE_LEVEL) * 0.1) + (rule().speed || 0); }
+function gapFor(lv) { return Math.max(268, Math.max(300, 370 - (lv - 1) * 8) - Math.max(0, lv - MOVE_LEVEL) * 3 + (rule().gap || 0)); }
+const spacing = () => rule().space || 640;
+
 function newGame() {
-  g = { y: 420, vy: 0, obs: [], coins: [], hearts: [], turbos: [], parts: [], pops: [], score: 0, level: 1, speed: 4.6, hp: 3, inv: 0, turbo: 0, shake: 0,
+  g = { y: 420, vy: 0, obs: [], coins: [], hearts: [], turbos: [], parts: [], pops: [], score: 0, level: 1, speed: speedFor(1), hp: 3, inv: 0, turbo: 0, shake: 0,
         runCoins: 0, banner: 0, t: 0, spin: 0, nextX: W + 120 };
 }
 
 function spawnPair() {
-  const gap = Math.max(300, 340 - (g.level - 1) * 6);
-  const minTop = HUD_H + 52;   // yuqori to'siq panel ostidan ko'rinib tursin
-  const gapTop = minTop + Math.random() * (GROUND - gap - 120 - minTop);
-  const gapBot = gapTop + gap;
+  const ru = rule(), gap = gapFor(g.level);
+  const minTop = HUD_H + 52, range = GROUND - gap - 120 - minTop;   // yuqori to'siq panel ostidan ko'rinib tursin
+  let k = Math.random();
+  if (ru.place === "high") k *= 0.35;
+  if (ru.place === "zigzag") { g.zig = !g.zig; k = g.zig ? k * 0.2 : 1 - k * 0.2; }
+  // harakatlanuvchi to'siq: yo'l yuqoriga-pastga suriladi
+  const lv = g.level - (ru.move ? 1 : MOVE_LEVEL);
+  const moving = ru.move || (lv >= 0 && Math.random() < Math.min(0.8, 0.3 + 0.05 * lv));
+  const amp = moving ? Math.min(range / 2, 70, 32 + lv * 4) : 0;
+  const base = Math.max(minTop + amp, Math.min(minTop + range - amp, minTop + k * range));
   const tk = TOPS[Math.floor(Math.random() * TOPS.length)];
   const bk = BOTS[Math.floor(Math.random() * BOTS.length)];
-  const o = { cx: g.nextX, top: { k: tk, L: gapTop }, bot: { k: bk, dy: gapBot - OB[bk].top_y }, scored: false };
+  const o = { cx: g.nextX, top: { k: tk, L: base }, bot: { k: bk, dy: 0 }, scored: false, gap, base, amp, ph: Math.random() * Math.PI * 2 };
+  placeOb(o);
   g.obs.push(o);
   // tangalar: boshida kam, uchgan sari ko'proq
-  const chance = Math.min(0.9, 0.3 + 0.07 * (g.level - 1));
+  const chance = Math.min(0.85, 0.5 + 0.03 * (g.level - 1) + (ru.coin || 0));
   if (Math.random() < chance) {
-    const n = Math.min(5, 1 + Math.floor((g.level - 1) / 2) + (Math.random() < 0.3 ? 1 : 0));
-    const cy = gapTop + gap / 2 + (Math.random() - 0.5) * 70;
-    for (let i = 0; i < n; i++) g.coins.push({ x: o.cx + (i - (n - 1) / 2) * 80, y: cy });
+    const n = Math.min(3, 1 + Math.floor((g.level - 1) / 4) + (Math.random() < 0.3 ? 1 : 0));
+    const off = gap / 2 + (Math.random() - 0.5) * 70;
+    for (let i = 0; i < n; i++) g.coins.push({ x: o.cx + (i - (n - 1) / 2) * 80, y: o.top.L + off, o, off });
   }
-  if (g.level >= 2 && g.hp < 3 && Math.random() < 0.08) g.hearts.push({ x: o.cx + 320, y: 260 + Math.random() * 300 });
-  if (g.level >= 5 && g.turbo <= 0 && g.turbos.length === 0 && Math.random() < 0.08) g.turbos.push({ x: o.cx + 320, y: 210 + Math.random() * 340 });
+  const mid = o.cx + spacing() / 2;
+  if (g.level >= 2 && g.hp < 3 && Math.random() < (ru.heart || 0.08)) g.hearts.push({ x: mid, y: 260 + Math.random() * 300 });
+  if (g.level >= (ru.turbo ? 2 : 5) && g.turbo <= 0 && g.turbos.length === 0 && Math.random() < (ru.turbo ? 0.2 : 0.08)) g.turbos.push({ x: mid, y: 210 + Math.random() * 340 });
+}
+function placeOb(o) {
+  o.top.L = o.base + (o.amp ? Math.sin(g.t * 0.036 + o.ph) * o.amp : 0);
+  o.bot.dy = o.top.L + o.gap - OB[o.bot.k].top_y;
 }
 
 function flap() {
-  if (scene === "ready") { scene = "play"; spawnPair(); g.nextX += 640; }
-  if (scene === "play") { g.vy = -10.5; playSound("flap"); }
+  if (scene === "ready") { scene = "play"; spawnPair(); g.nextX += spacing(); }
+  if (scene === "play") { g.vy = rule().flap || -10.5; playSound("flap"); }
 }
 
 function heroTilt() { return Math.max(-0.35, Math.min(0.5, g.vy * 0.035)); }
@@ -458,6 +498,7 @@ function hurt() {
 // yig'ilgan pul va ballni saqlaydi (yutqazganda va pauzadan xaritaga chiqqanda)
 function saveRun() {
   coinsTotal += g.runCoins; LS.set("ketmonCoins", coinsTotal);
+  totalScore += g.score; LS.set("ketmonTotal", totalScore);
   if (g.score > 0) { top3.push(g.score); top3.sort((a, b) => b - a); top3 = top3.slice(0, 3); LS.set("ketmonTop3", top3); }
 }
 
@@ -465,7 +506,11 @@ function gameOver() {
   scene = "over"; overAt = performance.now();
   playSound("lose");
   const prevBest = top3.length ? top3[0] : 0;
+  const before = totalScore;
   saveRun();
+  const opened = LOCATIONS.filter(l => RULES[l.theme].need > before && RULES[l.theme].need <= totalScore).map(l => l.name);
+  $("ovNew").textContent = opened.length ? "Yangi hudud ochildi: " + opened.join(", ") : "";
+  $("ovNew").style.display = opened.length ? "inline-block" : "none";
   $("ovRec").style.display = g.score > 0 && g.score > prevBest ? "inline-block" : "none";
   $("ovScore").textContent = String(g.score);
   $("ovLvl").textContent = LOCATIONS[curLoc].name + " • Daraja " + g.level;
@@ -493,20 +538,21 @@ function update(dt) {
     g.turbo = Math.max(0, g.turbo - dt);
     if (g.turbo === 0) g.inv = Math.max(g.inv, 45);
   }
-  const curSpeed = g.turbo > 0 ? g.speed * 1.65 : g.speed;
+  const ru = rule();
+  const curSpeed = (g.turbo > 0 ? g.speed * 1.65 : g.speed) * (1 + (ru.wind || 0) * Math.sin(g.t / 70));
   scroll += curSpeed * dt;
-  g.vy = Math.min(14, g.vy + 0.62 * dt);
+  g.vy = Math.min(14, g.vy + ((ru.grav || 0.62) + (ru.lift || 0) * Math.sin(g.t / 60)) * dt);
   g.y += g.vy * dt;
   if (g.inv > 0) g.inv -= dt;
   if (g.banner > 0) g.banner -= dt;
 
   const mv = curSpeed * dt;
   g.nextX -= mv;
-  g.obs.forEach(o => o.cx -= mv);
-  g.coins.forEach(c => c.x -= mv);
+  g.obs.forEach(o => { o.cx -= mv; placeOb(o); });
+  g.coins.forEach(c => { c.x -= mv; c.y = c.o.top.L + c.off; });
   g.hearts.forEach(h => h.x -= mv);
   g.turbos.forEach(tb => tb.x -= mv);
-  if (g.nextX < W + 120) { spawnPair(); g.nextX += 640; }
+  if (g.nextX < W + 120) { spawnPair(); g.nextX += spacing(); }
   g.obs = g.obs.filter(o => o.cx > -250);
   g.coins = g.coins.filter(c => c.x > -80);
   g.hearts = g.hearts.filter(h => h.x > -80);
@@ -525,7 +571,7 @@ function update(dt) {
   for (const o of g.obs) {
     if (!o.scored && o.cx + 100 < HX - 120) {
       o.scored = true; g.score++;
-      if (g.score % 10 === 0) { g.level++; g.speed = Math.min(8.5, 4.6 + (g.level - 1) * 0.4); g.banner = 140; }
+      if (g.score % 10 === 0) { g.level++; g.speed = speedFor(g.level); g.banner = 140; }
     }
     if (g.inv <= 0 && g.turbo <= 0 && Math.abs(o.cx - HX) < 260) {
       const rs = obstacleRects(o);
@@ -536,8 +582,8 @@ function update(dt) {
   const body = cs.slice(0, 2);
   g.coins = g.coins.filter(co => {
     if (body.some(c => Math.hypot(c.x - co.x, c.y - co.y) < c.r + 36)) {
-      g.runCoins++; spawnParts(co.x, co.y, 8, "#ffd75e");
-      g.pops.push({ x: co.x, y: co.y - 20, txt: "+1 000", life: 36, max: 36 });
+      g.runCoins += ru.coinVal || 1; spawnParts(co.x, co.y, 8, "#ffd75e");
+      g.pops.push({ x: co.x, y: co.y - 20, txt: "+" + fmtSomNum(ru.coinVal || 1), life: 36, max: 36 });
       playSound("coin"); return false;
     }
     return true;
@@ -865,8 +911,8 @@ function drawThemedBottomOb(o, th) {
     ctx.fillStyle = "#f2ead7"; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = "#4fa84b"; ctx.fillRect(x - 10, y, w + 20, 26);
     const cols = ["#ff4d6d", "#ffd75e", "#b565f7"];
-    for (let yy = y + 40; yy < GROUND - 20; yy += 56) {
-      ctx.fillStyle = cols[Math.floor(yy) % cols.length];
+    for (let yy = y + 40, ci = 0; yy < GROUND - 20; yy += 56) {
+      ctx.fillStyle = cols[ci++ % cols.length];
       ctx.beginPath(); ctx.arc(x + w * 0.35, yy, 11, 0, Math.PI * 2); ctx.arc(x + w * 0.68, yy + 10, 10, 0, Math.PI * 2); ctx.fill();
     }
   } else {
@@ -1126,7 +1172,7 @@ function drawHUD() {
     ctx.restore();
   }
   drawText(String(g.score), W / 2, 68, 60, "#ffd75e");
-  drawText("Daraja " + g.level, W / 2 + 150, 62, 28, "#cfe6ff", "left");
+  drawText("Daraja " + g.level, W / 2 + 120, 62, 28, "#cfe6ff", "left");
   ctx.drawImage(COIN_TEX, 1086, 16, 60, 60);
   drawText(fmtSom(coinsTotal + (scene === "over" ? 0 : g.runCoins)), 1154, 62, 30, "#fff", "left");
   if (g.turbo > 0) {
@@ -1202,7 +1248,8 @@ function draw() {
   if (scene === "play" || scene === "pause" || scene === "over") drawHUD();
   if (scene === "ready") {
     drawText("Salom, " + (hero ? hero.name : "qahramon") + "!  •  " + th.name, W / 2, 250, 52, "#ffd75e");
-    drawText("Bosing yoki probel — ketmon uchadi", W / 2, 320, 36, "#fff");
+    drawText(rule().txt, W / 2, 315, 38, "#5cf2ff");
+    drawText("Bosing yoki probel — ketmon uchadi", W / 2, 375, 36, "#fff");
   }
   if (scene === "play" && g.banner > 0) {
     ctx.globalAlpha = Math.min(1, g.banner / 30);
@@ -1236,14 +1283,15 @@ function goMap() {
   $("mapHello").innerHTML = "";
   const hi = document.createTextNode("Salom, " + hero.name + "! Qayerga uchamiz?  •  ");
   const ic = document.createElement("img"); ic.src = COIN_URL; ic.className = "coin-ic"; ic.alt = "";
-  const ct = document.createTextNode(" " + fmtSom(coinsTotal));
+  const ct = document.createTextNode(" " + fmtSom(coinsTotal) + "  •  Jami " + totalScore + " ball");
   $("mapHello").append(hi, ic, ct);
   renderTop3($("mapInfo"));
   const grid = $("grid"); grid.innerHTML = "";
   LOCATIONS.forEach((loc, idx) => {
     const d = document.createElement("button");
-    d.type = "button"; d.className = "loc open";
-    d.innerHTML = loc.name + "<small>" + loc.sub + "&nbsp;▶</small>";
+    d.type = "button"; const need = RULES[loc.theme].need, open = totalScore >= need;
+    d.className = open ? "loc open" : "loc lock"; d.disabled = !open;
+    d.innerHTML = loc.name + "<small>" + (open ? loc.sub + "&nbsp;▶" : "Yana " + (need - totalScore) + " ball kerak") + "</small>";
     d.onclick = () => { curLoc = idx; startGame(); };
     grid.appendChild(d);
   });
