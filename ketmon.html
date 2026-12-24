@@ -73,15 +73,38 @@
   @keyframes tik { from { transform: scale(1.35) rotate(-7deg); } }
   .q-head { grid-area: 1 / 3 / 2 / 6; align-self: center; padding: 0 .6em; min-width: 0; }
   .q-head h2 { font-size: var(--fs-l); line-height: 1.05; overflow-wrap: anywhere; }
-  .q-rec { grid-area: 4 / 1 / 5 / 3; align-self: center; padding: 0 .4em; }
+  .q-day { grid-area: 3 / 7 / 4 / 9; min-width: 0; border: 0; border-radius: calc(var(--u) * .5); padding: 0 max(7px, calc(var(--u) * 1.4)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .1em; text-align: left; color: var(--ink); font: 500 var(--fs-s)/1.05 var(--font); background: linear-gradient(90deg, #FFE39A var(--done), #fff var(--done)); box-shadow: inset 0 0 0 2px var(--zar); }
+  .q-day b { font-size: max(13px, calc(var(--u) * 1.8)); font-weight: 800; }
+  .q-day small { font: 700 1em/1.05 var(--font); }
+  .q-day.done { background: #D8F0E6; box-shadow: inset 0 0 0 2px var(--firuza); }
+  button.q-day { cursor: pointer; }
+  button.q-day:hover { filter: brightness(1.05); }
+  .q-ach { grid-area: 4 / 1 / 5 / 3; align-self: center; justify-self: start; }
+  .q-ach, .q-shop { flex-direction: column; gap: .1em; padding: .35em 1.2em; }
+  .q-ach span { font-size: var(--fs-s); font-weight: 700; }
   .q-nav { grid-area: 5 / 1 / 6 / 6; align-self: end; flex-wrap: nowrap; }
   .q-shop { grid-area: 5 / 8 / 6 / 11; align-self: end; justify-self: end; }
   .q-nav .btn, .q-shop { margin-bottom: .25em; }
-  .q-rec .best { font-size: max(15px, calc(var(--u) * 2.4)); gap: .6em; }
-  .q-shop { flex-direction: column; gap: .1em; padding: .35em 1.2em; }
   .q-shop span { font-weight: 700; font-size: var(--fs-m); }
 
+  /* yutuqlar */
+  #sAch { flex-direction: column; align-items: stretch; gap: var(--gap); }
+  .ach-top { display: flex; align-items: center; gap: calc(var(--gap) * 2); }
+  .ach-top h2 { flex: 1; font-size: max(22px, calc(var(--u) * 3.4)); }
+  #achGrid { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: max(3px, calc(var(--u) * .35)); }
+  #achGrid .patch { cursor: default; font-size: max(14px, calc(var(--u) * 2)); padding-block: 0; }
+  #achGrid .patch:hover { filter: none; } #achGrid .patch:active { transform: none; }
+  #achGrid .pr { font-weight: 700; }
+  .patch.wait { color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, #fff) var(--done), #fff var(--done)); }
+  .patch.wait::after { opacity: .35; }
+
+  /* xabar: o'yinda yer ustida, menyularda pastda */
+  #toast { position: absolute; left: 50%; bottom: max(6px, calc(var(--u) * 1)); z-index: 5; max-width: 90%; display: flex; gap: .8em; align-items: center; padding: .55em 1.1em; border-radius: .5em; background: var(--ink); color: #fff; font: 700 var(--fs-b)/1.1 var(--font); white-space: nowrap; pointer-events: none; visibility: hidden; transform: translate(-50%, 140%); transition: transform .25s ease-out, visibility 0s .25s; }
+  #toast.on { visibility: visible; transform: translate(-50%, 0); transition: transform .25s ease-out; }
+  #toast span { color: var(--zar); font-weight: 800; }
+
   /* natijalar ro'yxati */
+  #ovTop, #achTop { display: flex; gap: 1.8em; }
   .best { list-style: none; margin: .15em 0 0; padding: 0; display: flex; gap: .8em; font: 800 var(--fs-l)/1 var(--font); font-variant-numeric: tabular-nums; }
   .best li:nth-child(n+2) { color: var(--ink-2); font-weight: 700; }
   .best li.now { color: var(--anor); }
@@ -99,8 +122,8 @@
   .shop-tab { flex: 1; min-height: var(--tap); border: 0; border-radius: calc(var(--u) * .6) calc(var(--u) * .6) 0 0; background: none; color: var(--ink); font: 700 var(--fs-b)/1 var(--font); cursor: pointer; }
   .shop-tab:hover { background: #DCE8F6; }
   .shop-tab.on { background: var(--ink); color: #fff; }
-  .shop-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-  .shop-item { min-width: 0; background: var(--mato); border-radius: calc(var(--u) * .8); padding: calc(var(--gap) * .8); display: flex; align-items: center; gap: var(--gap); }
+  .shop-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: calc(var(--gap) * .75); }
+  .shop-item { min-width: 0; background: var(--mato); border-radius: calc(var(--u) * .8); padding: 0 calc(var(--gap) * .8); display: flex; align-items: center; gap: var(--gap); }
   .shop-item.eq { box-shadow: inset 0 0 0 max(2px, calc(var(--u) * .3)) var(--firuza); }
   .shop-swatch { width: max(44px, min(calc(var(--u) * 10.5), calc(var(--u) * 13 - 28px))); aspect-ratio: 1; padding: 0; border: 0; border-radius: calc(var(--u) * .6); background: #D5E6F5; overflow: hidden; flex: none; cursor: pointer; }
   .shop-swatch[aria-pressed="true"] { box-shadow: 0 0 0 max(2px, calc(var(--u) * .3)) var(--anor); }
@@ -165,9 +188,18 @@
       </div>
     </div>
 
+    <div class="scr full" id="sAch">
+      <div class="ach-top">
+        <button class="btn alt" id="bAchBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Xaritaga</button>
+        <h2>Yutuqlar <span id="achN"></span></h2>
+        <div id="achTop"></div>
+      </div>
+      <ol id="achGrid"></ol>
+    </div>
+
     <div class="scr" id="sPause">
       <div class="cloth"><div class="cloth-in">
-        <div><h2>Pauza</h2><p id="pauseInfo"></p></div>
+        <div><h2>Pauza</h2><p id="pauseInfo"></p><p id="pauseDay" class="muted"></p></div>
         <div class="btns">
           <button class="btn" id="bResume">Davom etish</button>
           <button class="btn alt" id="bPauseMap">Xaritaga</button>
@@ -193,6 +225,8 @@
         </div>
       </div>
     </div>
+
+    <div id="toast" role="status"><b></b><span></span></div>
 
     <div id="rotate"><img src="images/logo.svg" alt="Uchar ketmon" width="282" height="126"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="17" width="38" height="22" rx="4"/><path d="M36 28h.01M14 10a14 14 0 0 1 18-2M32 2v6h-6"/></svg>O'ynash uchun telefonni yonboshiga buring</div>
   </div>
@@ -333,17 +367,26 @@ const SHOP_CATS = [
   ["chopon", "Chopon"],
   ["ketmon", "Ketmon"]
 ];
+// dark/lit: soya va yorug' tomoni, style: naqsh turi, ach: sotilmaydi, shu yutuq uchun beriladi
 const SHOP_ITEMS = [
-  { id: "doppi_red",    cat: "doppi",  name: "Baxmal do'ppi",    price: 20,  color: "#9e1b32", trim: "#ffd75e", icon: "♦" },
-  { id: "doppi_green",  cat: "doppi",  name: "Marg'ilon do'ppi", price: 60,  color: "#1c7c48", trim: "#f5f5f5", icon: "❖" },
-  { id: "doppi_gold",   cat: "doppi",  name: "Zardo'zi do'ppi",  price: 150, color: "#d49b1a", trim: "#1c5a99", icon: "★" },
-  { id: "doppi_royal",  cat: "doppi",  name: "Shohona do'ppi",   price: 350, color: "#4e2a84", trim: "#ffd75e", icon: "✦" },
-  { id: "chopon_red",   cat: "chopon", name: "Alvon chopon",     price: 40,  color: "#b22234", trim: "#ffd75e", icon: "◆" },
-  { id: "chopon_green", cat: "chopon", name: "Zumrad chopon",    price: 130, color: "#1b7a52", trim: "#f6e7c1", icon: "❀" },
-  { id: "chopon_gold",  cat: "chopon", name: "Zardo'zi chopon",  price: 400, color: "#c9921a", trim: "#fff3c4", icon: "♛" },
-  { id: "ketmon_copper",cat: "ketmon", name: "Mis ketmon",       price: 30,  color: "#c86d3b", trim: "#ffe0b2", icon: "▲" },
-  { id: "ketmon_silver",cat: "ketmon", name: "Kumush ketmon",    price: 110, color: "#cfd8dc", trim: "#ffffff", icon: "◈" },
-  { id: "ketmon_gold",  cat: "ketmon", name: "Oltin ketmon",     price: 300, color: "#f5c400", trim: "#fff8c6", icon: "☀" }
+  { id: "doppi_red",     cat: "doppi",  name: "Baxmal do'ppi",    price: 20,  color: "#9e1b32", dark: "#590e1a", lit: "#cc2b47", trim: "#ffd75e" },
+  { id: "doppi_green",   cat: "doppi",  name: "Marg'ilon do'ppi", price: 60,  color: "#1c7c48", dark: "#0e4727", lit: "#28a35f", trim: "#f5f5f5" },
+  { id: "doppi_chust",   cat: "doppi",  name: "Chust do'ppisi",   price: 90,  color: "#1f2230", dark: "#0c0d15", lit: "#454a60", trim: "#ffffff", style: "chust" },
+  { id: "doppi_gold",    cat: "doppi",  name: "Zardo'zi do'ppi",  price: 150, color: "#d49b1a", dark: "#8c6109", lit: "#ffe066", trim: "#1c5a99" },
+  { id: "doppi_royal",   cat: "doppi",  name: "Shohona do'ppi",   price: 350, color: "#4e2a84", dark: "#2c1452", lit: "#7444c2", trim: "#ffd75e", style: "royal" },
+  { id: "doppi_telpak",  cat: "doppi",  name: "Cho'girma", ach: "daily5", color: "#efe6d2", dark: "#a8977a", lit: "#ffffff", trim: "#cbbb9b", style: "telpak" },
+  { id: "chopon_red",    cat: "chopon", name: "Alvon chopon",     price: 40,  color: "#b22234", dark: "#6b111c", lit: "#d9384a", pat: "#ffe394", trim: "#ffd75e", style: "yol" },
+  { id: "chopon_adras",  cat: "chopon", name: "Adras chopon",     price: 80,  color: "#e8dcc4", dark: "#a08a6a", lit: "#fff8e8", pat: "#b8223f", trim: "#17417e", style: "adras" },
+  { id: "chopon_green",  cat: "chopon", name: "Zumrad chopon",    price: 130, color: "#1b7a52", dark: "#0d472e", lit: "#29a36f", pat: "#d4f7dc", trim: "#f6e7c1", style: "romb" },
+  { id: "chopon_tun",    cat: "chopon", name: "Tungi chopon",     price: 240, color: "#232a63", dark: "#0f1236", lit: "#45509c", pat: "#ffe28a", trim: "#ffd75e", style: "tun" },
+  { id: "chopon_gold",   cat: "chopon", name: "Zardo'zi chopon",  price: 400, color: "#c9921a", dark: "#7d5509", lit: "#f5c842", pat: "#fff7d1", trim: "#fff3c4", style: "zar" },
+  { id: "chopon_quroq",  cat: "chopon", name: "Quroq chopon",     ach: "open14", color: "#233b82", dark: "#14284f", lit: "#4d68b8", pat: "#f5b92e", trim: "#f5b92e", style: "quroq" },
+  { id: "ketmon_copper", cat: "ketmon", name: "Mis ketmon",       price: 30,  color: "#c86d3b", dark: "#7a3918", lit: "#f2a472", trim: "#ffe0b2", style: "mis" },
+  { id: "ketmon_rishton",cat: "ketmon", name: "Rishton ketmoni",  price: 70,  color: "#1f7fb8", dark: "#113f70", lit: "#7fd0ea", trim: "#e8f6fb", style: "rishton" },
+  { id: "ketmon_silver", cat: "ketmon", name: "Kumush ketmon",    price: 110, color: "#cfd8dc", dark: "#73828f", lit: "#ffffff", trim: "#ffffff" },
+  { id: "ketmon_pulat",  cat: "ketmon", name: "Po'lat ketmon",    price: 190, color: "#5d6a7c", dark: "#262e3c", lit: "#a9b8ca", trim: "#c9d4e2", style: "pulat" },
+  { id: "ketmon_gold",   cat: "ketmon", name: "Oltin ketmon",     price: 300, color: "#f5c400", dark: "#9c6d04", lit: "#fff29c", trim: "#fff8c6" },
+  { id: "ketmon_olmos",  cat: "ketmon", name: "Olmos ketmon",     ach: "best100", color: "#7fe3f2", dark: "#2b8fb0", lit: "#f2feff", trim: "#c8f6ff", style: "olmos" }
 ];
 let shop = LS.get("ketmonShop", null);
 if (!shop || typeof shop !== "object") shop = {};
@@ -351,10 +394,100 @@ if (!Array.isArray(shop.owned)) shop.owned = [];
 if (!shop.eq || typeof shop.eq !== "object") shop.eq = {};
 ["doppi", "chopon", "ketmon"].forEach(c => { if (typeof shop.eq[c] !== "string") shop.eq[c] = null; });
 let shopTab = "doppi", shopMsgTimer = 0;
-function saveShop() { LS.set("ketmonShop", shop); }
+function saveShop() { LS.set("ketmonShop", shop); checkAch(); }
 function getEqItem(cat) {
   const id = shop.eq[cat];
   return id ? SHOP_ITEMS.find(x => x.id === id && x.cat === cat) || null : null;
+}
+
+// ===== YUTUQLAR, KUNLIK VAZIFA, HUDUD REKORDLARI =====
+const plain = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+let recs = plain(LS.get("ketmonRecs", {}));        // har hududdagi eng yaxshi ball
+const st = plain(LS.get("ketmonStats", {}));       // butun o'yin davomidagi hisob
+["flights", "coins", "obst", "turbo", "clean", "daily", "streak", "lastDay"].forEach(k => { st[k] = Math.max(0, Number(st[k]) || 0); });
+st.best = Math.max(Number(st.best) || 0, top3[0] || 0); st.obst = Math.max(st.obst, totalScore);   // eski o'yinchilar natijasi ham hisobga olinadi
+if (!Array.isArray(st.ach)) st.ach = [];
+let daily = LS.get("ketmonDaily", null);
+const saveStats = () => { LS.set("ketmonStats", st); LS.set("ketmonDaily", daily); };
+const openCount = () => LOCATIONS.filter(l => RULES[l.theme].need <= totalScore).length;
+const flownCount = min => LOCATIONS.filter(l => (recs[l.theme] || 0) >= min).length;
+
+// pay: tanga; item: do'konda sotilmaydigan kiyim
+const ACH = [
+  { id: "first",   name: "Birinchi parvoz",   txt: "1 ta to'siqdan o'ting",        goal: 1,    val: () => st.obst,   pay: 10 },
+  { id: "best10",  name: "Qanot chiqardi",    txt: "Bir parvozda 10 ball",         goal: 10,   val: () => st.best,   pay: 15 },
+  { id: "best25",  name: "Baland uchar",      txt: "Bir parvozda 25 ball",         goal: 25,   val: () => st.best,   pay: 30 },
+  { id: "best50",  name: "Lochin",            txt: "Bir parvozda 50 ball",         goal: 50,   val: () => st.best,   pay: 60 },
+  { id: "coins100",  name: "Tangachi",        txt: "Jami 100 tanga yig'ing",       goal: 100,  val: () => st.coins,  pay: 20 },
+  { id: "clean15", name: "Chaqqon",           txt: "Urilmay 15 to'siqdan o'ting",  goal: 15,   val: () => st.clean,  pay: 30 },
+  { id: "tour5",   name: "Sayyoh",            txt: "5 ta hududda ball oling",      goal: 5,    val: () => flownCount(1), pay: 25 },
+  { id: "dress3",  name: "Yasangan",          txt: "Uch xil kiyimni birga kiying", goal: 3,    val: () => ["doppi", "chopon", "ketmon"].filter(getEqItem).length, pay: 20 },
+  { id: "turbo10", name: "Shamoldan tez",     txt: "10 marta turbo oling",         goal: 10,   val: () => st.turbo,  pay: 25 },
+  { id: "fly50",   name: "Tinib-tinchimas",   txt: "50 marta uching",              goal: 50,   val: () => st.flights, pay: 40 },
+  { id: "coins1000", name: "Boyvachcha",      txt: "Jami 1000 tanga yig'ing",      goal: 1000, val: () => st.coins,  pay: 100 },
+  { id: "week7",   name: "Bir hafta",         txt: "7 kun ketma-ket vazifa",       goal: 7,    val: () => st.streak, pay: 100 },
+  { id: "all10",   name: "O'n to'rt hudud",   txt: "Har hududda 10 ball",          goal: 14,   val: () => flownCount(10), pay: 150 },
+  { id: "daily5",  name: "Va'daga vafo",      txt: "5 ta kunlik vazifa",           goal: 5,    val: () => st.daily,  item: "doppi_telpak" },
+  { id: "open14",  name: "Quroq tikildi",     txt: "Hamma hududni oching",         goal: 14,   val: openCount,       item: "chopon_quroq" },
+  { id: "best100", name: "Yuz ball",          txt: "Bir parvozda 100 ball",        goal: 100,  val: () => st.best,   item: "ketmon_olmos" }
+];
+const itemName = id => SHOP_ITEMS.find(x => x.id === id).name;
+const prize = a => a.item ? itemName(a.item) : "+" + fmtSom(a.pay);
+function pay(n) { coinsTotal += n; LS.set("ketmonCoins", coinsTotal); }
+function checkAch() {
+  ACH.forEach(a => {
+    if (st.ach.includes(a.id) || a.val() < a.goal) return;
+    st.ach.push(a.id);
+    if (!a.item) pay(a.pay);
+    else if (!shop.owned.includes(a.item)) { shop.owned.push(a.item); LS.set("ketmonShop", shop); }
+    saveStats(); toast("Yutuq: " + a.name, prize(a));
+  });
+}
+
+const DAILY = ["score", "coins", "clean", "tour", "obst"];   // kun raqami bo'yicha navbat bilan almashadi
+const dayNum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);   // mahalliy yarim tunda yangilanadi
+function ensureDaily() {
+  const d = dayNum();
+  if (daily && daily.day === d && DAILY.includes(daily.t) && daily.goal > 0) return;
+  const t = DAILY[d % 5], b = st.best, open = LOCATIONS.map((l, i) => i).filter(i => RULES[LOCATIONS[i].theme].need <= totalScore);
+  const lim = (v, a, z) => Math.max(a, Math.min(z, Math.round(v)));
+  // maqsad o'yinchining rekordiga moslanadi: yangi o'yinchi ham, ustasi ham bajara oladi
+  const goal = { score: lim(b * 0.5, 4, 30), coins: lim(b, 15, 60), clean: lim(b * 0.35, 3, 15), tour: 3, obst: lim(b * 1.5, 15, 80) }[t];
+  daily = { day: d, t, goal, n: 0, done: false, loc: open[(d * 7) % open.length], set: [] };
+  saveStats();
+}
+const dailyPay = () => 25 + 5 * Math.min(5, st.lastDay === daily.day - 1 || daily.done ? Math.max(0, st.streak - (daily.done ? 1 : 0)) : 0);   // ketma-ket kunlar uchun qo'shimcha
+function dailyText() {
+  const n = daily.goal;
+  return { score: LOCATIONS[daily.loc].name + ": bir parvozda " + n + " ball", coins: n + " tanga yig'ing", clean: "Urilmay " + n + " to'siqdan o'ting", tour: n + " ta hududda 3 balldan oling", obst: n + " ta to'siqdan o'ting" }[daily.t];
+}
+function dailyStep(t, n, best) {
+  if (!daily || daily.done || daily.t !== t) return;
+  daily.n = Math.min(daily.goal, best ? Math.max(daily.n, n) : daily.n + n);
+  if (daily.n < daily.goal) return;
+  const sum = dailyPay();
+  daily.done = true; st.daily++;
+  st.streak = st.lastDay === daily.day - 1 ? st.streak + 1 : 1; st.lastDay = daily.day;
+  pay(sum); saveStats(); toast("Kunlik vazifa bajarildi", "+" + fmtSom(sum));
+}
+function onPass() {   // to'siqdan o'tilganda
+  st.obst++; g.clean = (g.clean || 0) + 1;
+  st.clean = Math.max(st.clean, g.clean); st.best = Math.max(st.best, g.score);
+  dailyStep("obst", 1); dailyStep("clean", g.clean, true);
+  if (daily && daily.loc === curLoc) dailyStep("score", g.score, true);
+  if (g.score === 3 && daily && daily.t === "tour" && !daily.set.includes(curLoc)) { daily.set.push(curLoc); dailyStep("tour", daily.set.length, true); }
+  checkAch();
+}
+function onCoin() { st.coins++; dailyStep("coins", 1); checkAch(); }
+
+// pastda bir necha soniya ko'rinadigan xabar; bir nechtasi navbat bilan chiqadi
+const toasts = []; let toastOn = false;
+function toast(title, sub) { toasts.push([title, sub]); if (!toastOn) nextToast(); }
+function nextToast() {
+  const q = toasts.shift(), el = $("toast"); toastOn = !!q; el.classList.toggle("on", toastOn);
+  if (!q) return;
+  el.firstElementChild.textContent = q[0]; el.lastElementChild.textContent = q[1];
+  playSound("level"); setTimeout(nextToast, 2600);
 }
 
 function heroIndex(age) {
@@ -619,23 +752,21 @@ function puff(n) {
 }
 function renderTop3(el, now) {
   el.innerHTML = "";
-  const t = document.createElement("p"); t.className = "muted";
-  t.textContent = top3.length ? "Eng yaxshi natijalar" : "Hali natija yo'q";
-  el.appendChild(t);
-  if (!top3.length) return;
-  const ol = document.createElement("ol"); ol.className = "best";
-  let marked = false;
-  top3.forEach(sc => {
-    const li = document.createElement("li"); li.textContent = sc;
-    if (now && sc === now && !marked) { li.className = "now"; marked = true; }
-    ol.appendChild(li);
-  });
-  el.appendChild(ol);
+  const col = (title, list) => {
+    const d = document.createElement("div"), t = document.createElement("p"), ol = document.createElement("ol");
+    t.className = "muted"; t.textContent = title; ol.className = "best"; let marked = false;
+    list.forEach(sc => { const li = document.createElement("li"); li.textContent = sc; if (now && sc === now && !marked) { li.className = "now"; marked = true; } ol.appendChild(li); });
+    d.append(t, ol); el.appendChild(d);
+  };
+  if (!top3.length) { const t = document.createElement("p"); t.className = "muted"; t.textContent = "Hali natija yo'q"; el.appendChild(t); return; }
+  col("Eng yaxshi natijalar", top3);
+  const here = recs[LOCATIONS[curLoc].theme];
+  if (now !== undefined && here) col("Shu hududda", [here]);
 }
 
 function hurt() {
   if (g.inv > 0 || g.turbo > 0 || scene !== "play") return;
-  g.hp--; g.inv = 120; g.vy = -9; g.shake = 18;
+  g.hp--; g.clean = 0; g.inv = 120; g.vy = -9; g.shake = 18;
   spawnParts(HX, g.y, 10, "#ff6b6b");
   if (g.hp <= 0) return gameOver();
   g.stop = 5; playSound("hit"); buzz(80);
@@ -646,18 +777,21 @@ function saveRun() {
   coinsTotal += g.runCoins; LS.set("ketmonCoins", coinsTotal);
   totalScore += g.score; LS.set("ketmonTotal", totalScore);
   if (g.score > 0) { top3.push(g.score); top3.sort((a, b) => b - a); top3 = top3.slice(0, 3); LS.set("ketmonTop3", top3); }
+  const th = LOCATIONS[curLoc].theme;
+  if (g.score > (recs[th] || 0)) { recs[th] = g.score; LS.set("ketmonRecs", recs); }
+  st.flights++; saveStats(); checkAch();
 }
 
 function gameOver() {
   scene = "fall"; g.fallT = 0; g.rot = 0; g.vy = -10; g.turbo = 0; g.inv = 0;
   playSound("lose"); buzz([120, 60, 220]);
   const prevBest = top3.length ? top3[0] : 0;
-  const before = totalScore;
+  const before = totalScore, prevLoc = recs[LOCATIONS[curLoc].theme] || 0;
   saveRun();
   const opened = LOCATIONS.filter(l => RULES[l.theme].need > before && RULES[l.theme].need <= totalScore).map(l => l.name);
   const rec = g.score > 0 && g.score > prevBest, next = nextLoc();
   $("ovBox").classList.toggle("rec", rec);
-  $("ovTitle").textContent = rec ? "Yangi rekord!" : "Yutqazdingiz";
+  $("ovTitle").textContent = rec ? "Yangi rekord!" : g.score > prevLoc && prevLoc > 0 ? "Hudud rekordi!" : "Yutqazdingiz";
   $("ovNew").textContent = opened.length ? "Quroqqa yangi bo'lak qo'shildi: " + opened.join(", ") : "";
   $("ovScore").textContent = String(g.score);
   $("ovLvl").textContent = LOCATIONS[curLoc].name + ", " + g.level + "-daraja";
@@ -728,7 +862,7 @@ function update(dt) {
   // to'siqlar
   for (const o of g.obs) {
     if (!o.scored && o.cx + 100 < HX - 120) {
-      o.scored = true; g.score++; g.punch = 1;
+      o.scored = true; g.score++; g.punch = 1; onPass();
       if (g.score % 10 === 0) { g.level++; g.speed = speedFor(g.level); g.banner = 140; playSound("level"); }
     }
     if (g.inv <= 0 && g.turbo <= 0 && Math.abs(o.cx - HX) < 260) {
@@ -740,7 +874,7 @@ function update(dt) {
   const body = cs.slice(0, 2);
   g.coins = g.coins.filter(co => {
     if (body.some(c => Math.hypot(c.x - co.x, c.y - co.y) < c.r + 36)) {
-      g.runCoins += ru.coinVal || 1; spawnParts(co.x, co.y, 9, "#ffd75e", true);
+      g.runCoins += ru.coinVal || 1; onCoin(); spawnParts(co.x, co.y, 9, "#ffd75e", true);
       g.pops.push({ x: co.x, y: co.y - 20, txt: "+" + fmtSomNum(ru.coinVal || 1), life: 36, max: 36 });
       g.combo = g.t - (g.coinT || -99) < 45 ? Math.min(5, (g.combo || 0) + 1) : 0; g.coinT = g.t;   // ketma-ket tangalar tobora balandroq jaranglaydi
       playSound("coin", 1 + g.combo * 0.09); return false;
@@ -752,7 +886,7 @@ function update(dt) {
     return true;
   });
   g.turbos = g.turbos.filter(tb => {
-    if (body.some(c => Math.hypot(c.x - tb.x, c.y - tb.y) < c.r + 38)) { g.turbo = 300; spawnParts(tb.x, tb.y, 14, "#5cf2ff", true); playSound("turbo"); return false; }
+    if (body.some(c => Math.hypot(c.x - tb.x, c.y - tb.y) < c.r + 38)) { g.turbo = 300; st.turbo++; checkAch(); spawnParts(tb.x, tb.y, 14, "#5cf2ff", true); playSound("turbo"); return false; }
     return true;
   });
 }
@@ -807,10 +941,7 @@ function drawDaylight() {
   ctx.globalAlpha = 1;
 }
 function drawChoponArt(c, item) {
-  const red = item.id === "chopon_red", green = item.id === "chopon_green";
-  const dark = red ? "#6b111c" : (green ? "#0d472e" : "#7d5509");
-  const lit  = red ? "#d9384a" : (green ? "#29a36f" : "#f5c842");
-  const pat  = red ? "#ffe394" : (green ? "#d4f7dc" : "#fff7d1");
+  const { dark, lit, pat, style } = item;
   const INK = "#241810";
   // rasmdagi asl kiyim konturi bo'yicha: uzoq yeng, tana va etak, yaqin yeng
   const farSleeve = new Path2D("M6 -7 L14 -9 Q21 -5 23 3 Q29 13 38 19 Q30 22 27 30 Q18 28 10 22 L2 8 Z");
@@ -823,15 +954,37 @@ function drawChoponArt(c, item) {
     gr.addColorStop(0, lit); gr.addColorStop(0.55, item.color); gr.addColorStop(1, dark);
     c.fillStyle = gr; c.fillRect(-80, -30, 125, 105);
     // mato naqshlari (beqasam yo'l / ikat romb / zardo'zi)
-    if (red) {
+    if (style === "yol") {
       c.strokeStyle = pat; c.lineWidth = 2.2; c.globalAlpha = 0.5;
       for (let x = -80; x <= 60; x += 9) { c.beginPath(); c.moveTo(x, -26); c.lineTo(x - 16, 72); c.stroke(); }
-    } else if (green) {
+    } else if (style === "romb") {
       c.fillStyle = pat; c.globalAlpha = 0.45;
       for (let row = 0; row < 8; row++) for (let x = -76; x <= 40; x += 14) {
         const ox = x + (row % 2) * 7, y = -20 + row * 13;
         c.beginPath(); c.moveTo(ox, y - 4); c.lineTo(ox + 4, y); c.lineTo(ox, y + 4); c.lineTo(ox - 4, y); c.closePath(); c.fill();
       }
+    } else if (style === "adras") {   // ikat: cheti yoyilgan rangli bodomlar
+      const cols = [pat, "#17417e", "#1f8a6a", "#e0a02e"];
+      for (let col = 0; col < 12; col++) for (let row = 0; row < 7; row++) {
+        const x = -76 + col * 11, y = -22 + row * 17 + (col % 2) * 8.5;
+        c.fillStyle = cols[(col + row) % 4]; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(x, y - 9);
+        [[3, -5], [2.4, -3], [4.6, 0], [2.4, 3], [3, 5], [0, 9], [-3, 5], [-2.4, 3], [-4.6, 0], [-2.4, -3], [-3, -5]].forEach(q => c.lineTo(x + q[0], y + q[1]));
+        c.closePath(); c.fill(); c.fillStyle = lit; c.beginPath(); c.ellipse(x, y, 1.1, 2.6, 0, 0, Math.PI * 2); c.fill();
+      }
+    } else if (style === "tun") {   // tungi osmon: yulduzlar
+      c.fillStyle = pat;
+      for (let i = 0; i < 34; i++) {
+        const x = -76 + (i * 37) % 120, y = -22 + (i * 53) % 92, q = i % 3 ? 1.5 : 4;
+        c.globalAlpha = i % 3 ? 0.7 : 1; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, l = k % 2 ? q * 0.4 : q; c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); } c.closePath(); c.fill();
+      }
+    } else if (style === "quroq") {   // mayda mato bo'laklari
+      const cols = ["#b8223f", "#233b82", "#0f7c80", "#f5b92e", "#eef4fb"];
+      for (let row = 0; row < 8; row++) for (let col = 0; col < 10; col++) {
+        const x = -80 + col * 13, y = -28 + row * 13, k = row * 3 + col * 2;
+        c.globalAlpha = 0.9; c.fillStyle = cols[k % 5]; c.fillRect(x, y, 13, 13);
+        c.fillStyle = cols[(k + 2) % 5]; c.beginPath(); if ((row + col) % 2) { c.moveTo(x, y); c.lineTo(x + 13, y); c.lineTo(x, y + 13); } else { c.moveTo(x + 13, y); c.lineTo(x + 13, y + 13); c.lineTo(x, y); } c.closePath(); c.fill();
+      }
+      c.globalAlpha = 0.42; c.fillStyle = gr; c.fillRect(-80, -30, 125, 105);
     } else {
       c.strokeStyle = pat; c.lineWidth = 1.8; c.globalAlpha = 0.6;
       for (let d = -120; d <= 60; d += 14) {
@@ -858,8 +1011,7 @@ function drawChoponArt(c, item) {
   c.restore();
 }
 function drawKetmonArt(c, item) {
-  const dark = item.id === "ketmon_copper" ? "#7a3918" : (item.id === "ketmon_silver" ? "#73828f" : "#9c6d04");
-  const lit  = item.id === "ketmon_copper" ? "#f2a472" : (item.id === "ketmon_silver" ? "#ffffff" : "#fff29c");
+  const { dark, lit, style } = item;
   c.save();
   // dasta bezagi (qo'llarga tegmagan holda old va orqa qismda)
   c.strokeStyle = item.trim; c.lineWidth = 2.6; c.lineCap = "round";
@@ -891,8 +1043,18 @@ function drawKetmonArt(c, item) {
   // o'rta qirra va naqsh
   c.globalAlpha = 0.65; c.strokeStyle = dark; c.lineWidth = 2;
   c.beginPath(); c.moveTo(98, 20); c.lineTo(101, 56); c.stroke();
-  if (item.id === "ketmon_copper") {
+  if (style === "mis") {
     c.fillStyle = lit; c.beginPath(); c.arc(92, 27, 2, 0, Math.PI * 2); c.arc(107, 25, 2, 0, Math.PI * 2); c.fill();
+  } else if (style === "rishton") {   // kulolchilik guli
+    c.globalAlpha = 1; c.fillStyle = "#fdf6e0"; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.ellipse(101 + Math.cos(a) * 8, 38 + Math.sin(a) * 8, 4.6, 2.5, a, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = "#e0a02e"; c.beginPath(); c.arc(101, 38, 3.6, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#fdf6e0"; c.lineWidth = 1.8; c.beginPath(); c.moveTo(85, 56); c.quadraticCurveTo(100, 55, 116, 48); c.stroke();
+  } else if (style === "pulat") {   // damashq po'lati to'lqinlari
+    c.strokeStyle = lit; c.lineWidth = 1.5; c.globalAlpha = 0.75;
+    for (let k = 0; k < 8; k++) { c.beginPath(); c.moveTo(82, 18 + k * 6); c.bezierCurveTo(92, 12 + k * 6, 100, 28 + k * 6, 120, 15 + k * 6); c.stroke(); }
+  } else if (style === "olmos") {   // qirralar
+    c.globalAlpha = 0.8; [["#ffffff", 86, 21, 102, 16, 99, 38], ["#b9f1fa", 102, 16, 117, 36, 99, 38], ["#5cc6de", 117, 36, 115, 57, 99, 38], ["#e2fbff", 115, 57, 86, 65, 99, 38], ["#8fe2f0", 86, 65, 84, 40, 99, 38], ["#d2f8ff", 84, 40, 86, 21, 99, 38]].forEach(f => { c.fillStyle = f[0]; c.beginPath(); c.moveTo(f[1], f[2]); c.lineTo(f[3], f[4]); c.lineTo(f[5], f[6]); c.closePath(); c.fill(); });
+    c.globalAlpha = 1; c.fillStyle = "#ffffff"; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, l = k % 2 ? 2 : 8; c.lineTo(108 + Math.cos(a) * l, 27 + Math.sin(a) * l); } c.closePath(); c.fill();
   } else {
     c.fillStyle = "#ffffff";
     c.beginPath(); c.moveTo(109, 26); c.lineTo(111, 31); c.lineTo(116, 33); c.lineTo(111, 35); c.lineTo(109, 40); c.lineTo(107, 35); c.lineTo(102, 33); c.lineTo(107, 31); c.closePath(); c.fill();
@@ -903,11 +1065,19 @@ function drawKetmonArt(c, item) {
   c.restore();
 }
 function drawDoppiArt(c, item) {
-  const dark = item.id === "doppi_red" ? "#590e1a" : (item.id === "doppi_green" ? "#0e4727" : (item.id === "doppi_gold" ? "#8c6109" : "#2c1452"));
-  const lit  = item.id === "doppi_red" ? "#cc2b47" : (item.id === "doppi_green" ? "#28a35f" : (item.id === "doppi_gold" ? "#ffe066" : "#7444c2"));
+  const { dark, lit, style } = item;
   c.save();
   c.translate(0, -68);
   c.rotate(-0.36);
+  if (style === "telpak") {   // jingalak qo'y terisidan cho'girma
+    // silindrsimon tana, ustida qator-qator jingalaklar
+    const curls = [];
+    for (let row = 0; row < 6; row++) { const n = 9, w = 30 + Math.sin(row / 5 * Math.PI) * 3; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1; curls.push([u * w + (row % 2 ? 2 : -2), -19 + row * 5.2 + (1 - u * u) * (row * 1.2 - 4), u]); } }
+    c.fillStyle = "#1b1410"; curls.forEach(q => { c.beginPath(); c.arc(q[0], q[1], 7.4, 0, Math.PI * 2); c.fill(); });
+    curls.forEach((q, i) => { c.fillStyle = q[2] > 0.55 || i >= 45 ? item.trim : i < 18 && q[2] < 0.3 ? lit : item.color; c.beginPath(); c.arc(q[0], q[1], 5.4, 0, Math.PI * 2); c.fill(); });
+    c.strokeStyle = dark; c.lineWidth = 1.2; curls.forEach((q, i) => { c.beginPath(); c.arc(q[0], q[1], 2.9, i * 1.7, i * 1.7 + 4); c.stroke(); });
+    c.restore(); return;
+  }
   const capPath = () => {
     c.beginPath();
     c.moveTo(-36, 9);
@@ -937,10 +1107,12 @@ function drawDoppiArt(c, item) {
   c.fillStyle = item.trim;
   for (let i = -2; i <= 2; i++) {
     c.beginPath();
-    c.ellipse(i * 12, -5, 2.5, 4.5, i * 0.15, 0, Math.PI * 2);
+    if (style === "chust") {   // yirik qalampir nusxa
+      const x = i * 12.5; c.moveTo(x - 4, -3); c.bezierCurveTo(x - 5, -9, x + 1, -12, x + 4, -14); c.bezierCurveTo(x + 2, -10, x + 6, -4, x + 1, -2); c.bezierCurveTo(x - 1, -1, x - 3, -1, x - 4, -3);
+    } else c.ellipse(i * 12, -5, 2.5, 4.5, i * 0.15, 0, Math.PI * 2);
     c.fill();
   }
-  if (item.id === "doppi_royal") {
+  if (style === "royal") {
     c.fillStyle = "#ffd75e"; c.strokeStyle = "#4d2f04"; c.lineWidth = 1.4;
     c.beginPath(); c.moveTo(0, -21); c.lineTo(6, -11); c.lineTo(0, -7); c.lineTo(-6, -11); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = "#40e0ff"; c.beginPath(); c.arc(0, -13, 2, 0, Math.PI * 2); c.fill();
@@ -1057,7 +1229,7 @@ function drawHUD() {
   ctx.fillStyle = "#12304f"; ctx.fillRect(1514, 30, 12, 34); ctx.fillRect(1536, 30, 12, 34);
 }
 function draw() {
-  if (["load", "map", "shop"].includes(scene)) return;   // to'liq ekranli menyu ustida: bekorga chizmaymiz
+  if (["load", "map", "shop", "ach"].includes(scene)) return;   // to'liq ekranli menyu ustida: bekorga chizmaymiz
   ctx.clearRect(0, 0, W, H);
   const th = LOCATIONS[curLoc];
   ctx.fillStyle = th.sky[0]; ctx.fillRect(0, 0, W, H);
@@ -1124,6 +1296,7 @@ function draw() {
   if (scene === "ready") {
     drawText(th.name, W / 2, 232, 96, "#ffd75e");
     drawText(ru.txt, W / 2, 296, 42, "#fff");
+    if (recs[th.theme]) drawText("Rekordingiz: " + recs[th.theme], W / 2, 352, 38, "#ffd75e");
     drawText("Uchish uchun bosing", W / 2, 640, 46 + Math.sin(performance.now() / 260) * 2, "#fff");
   }
   if (scene === "play" && g.banner > 0) {
@@ -1147,7 +1320,7 @@ function loop(now) {
 }
 
 // ===== EKRANLAR =====
-const SCREENS = ["sLoad", "sProfile", "sMap", "sShop", "sPause", "sOver"];
+const SCREENS = ["sLoad", "sProfile", "sMap", "sShop", "sAch", "sPause", "sOver"];
 function showScr(id) { SCREENS.forEach(s => $(s).classList.toggle("on", s === id)); }
 function hideScr() { showScr(null); }
 
@@ -1169,25 +1342,34 @@ const PATCH = {
 };
 const ICON = p => "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + p + "</svg>";
 function goMap() {
-  stopLoseAudio(); scene = "map"; newGame();
+  stopLoseAudio(); scene = "map"; newGame(); ensureDaily(); checkAch();
   const grid = $("grid"); grid.innerHTML = "";
   const add = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ""; grid.appendChild(e); return e; };
   const seen = Number(LS.get("ketmonSeen", totalScore)), next = nextLoc();
-  const openN = LOCATIONS.filter(l => RULES[l.theme].need <= totalScore).length;
+  const openN = openCount();
 
   const head = add("div", "q-head", "<h2></h2><p class='muted'></p>");
   head.firstChild.textContent = "Qayerga uchamiz, " + hero.name + "?";
   head.lastChild.textContent = "Jami " + totalScore + " ball, " + (openN < 14 ? openN + " ta hudud ochiq" : "quroq to'liq tikildi");
   LOCATIONS.forEach((loc, idx) => {
     const need = RULES[loc.theme].need, open = totalScore >= need, [area, dye, pat] = PATCH[loc.theme];
-    const d = add("button", "patch " + dye, loc.name + "<small>" + (open ? loc.sub.replace(" •", ",") : "Yana " + (need - totalScore) + " ball") + "</small>");
+    const d = add("button", "patch " + dye, loc.name + "<small>" + (open ? recs[loc.theme] ? "Rekord " + recs[loc.theme] : loc.sub.replace(" •", ",") : "Yana " + (need - totalScore) + " ball") + "</small>");
     d.type = "button"; d.disabled = !open;
     d.style.gridArea = area; d.style.setProperty("--c", "var(--" + dye + ")"); d.style.setProperty("--p", "var(--p" + pat + ")");
     if (open && need > seen) d.classList.add("fresh");   // yangi ochilgan bo'lak tikiladi
     if (loc === next) { d.classList.add("next"); d.style.setProperty("--done", Math.round(100 * totalScore / need) + "%"); }
     d.onclick = () => { curLoc = idx; startGame(); };
   });
-  renderTop3(add("div", "q-rec"));
+  // bugungi vazifa: aniq hudud so'ralsa, bosilganda o'sha yerga uchadi
+  const go = daily.t === "score" && !daily.done, day = add(go ? "button" : "div", "q-day" + (daily.done ? " done" : ""), "<b></b><span></span><small></small>");
+  day.style.setProperty("--done", Math.round(100 * daily.n / daily.goal) + "%");
+  day.children[0].textContent = daily.done ? "Vazifa bajarildi" : "Bugungi vazifa";
+  day.children[1].textContent = daily.done ? "Yangisi ertaga" : dailyText();
+  day.children[2].textContent = daily.done ? st.streak + " kun ketma-ket" : daily.n + "/" + daily.goal + ", +" + fmtSom(dailyPay());
+  if (go) { day.type = "button"; day.onclick = () => { curLoc = daily.loc; startGame(); }; }
+  const ab = add("button", "btn alt q-ach", "Yutuqlar<span></span>");
+  ab.type = "button"; ab.onclick = goAch;
+  ab.lastChild.textContent = st.ach.length + "/" + ACH.length + (top3.length ? ", rekord " + top3[0] : "");
   const nav = add("div", "btns q-nav", "<a class='btn alt icon-b' href='index.html' aria-label='Bosh sahifa' title='Bosh sahifa'>" + ICON("<path d='M4 11l8-7 8 7v9h-5v-6H9v6H4z'/>") + "</a><button type='button' class='btn alt'>Qahramon</button><span class='snd'></span>");
   nav.children[1].onclick = goProfile;
   const sh = add("button", "btn q-shop", "Do'kon<span><img class='coin-ic' alt=''> <b></b></span>");
@@ -1195,6 +1377,23 @@ function goMap() {
   sh.querySelector("img").src = COIN_URL; sh.querySelector("b").textContent = fmtSom(coinsTotal);
   LS.set("ketmonSeen", totalScore); LS.set("ketmonOpen", openN);
   renderSnd(); showScr("sMap");
+}
+const DYES = ["anor", "nil", "firuza", "zar"];
+function goAch() {
+  scene = "ach"; newGame();
+  $("achN").textContent = st.ach.length + "/" + ACH.length;
+  renderTop3($("achTop"));
+  const ol = $("achGrid"); ol.innerHTML = "";
+  ACH.forEach((a, i) => {
+    const li = document.createElement("li"), got = st.ach.includes(a.id), dye = DYES[(i + (i >> 2)) % 4], v = Math.min(a.goal, a.val());
+    li.className = "patch " + (got ? dye : "wait");
+    li.style.setProperty("--c", "var(--" + dye + ")"); li.style.setProperty("--p", "var(--p" + (i * 3 % 4 + 1) + ")"); li.style.setProperty("--done", Math.round(100 * v / a.goal) + "%");
+    li.innerHTML = "<span></span><small></small><small class='pr'></small>";
+    li.children[0].textContent = a.name; li.children[1].textContent = a.txt;
+    li.children[2].textContent = got ? "Olindi: " + prize(a).replace("+", "") : v + "/" + a.goal + ", " + prize(a);
+    ol.appendChild(li);
+  });
+  showScr("sAch");
 }
 function setShopMsg(txt, ok) {
   $("shopMsg").textContent = txt || ""; $("shopMsg").className = ok ? "ok" : "";
@@ -1208,7 +1407,7 @@ function renderShopPreview() {
   if (tryItem) shop.eq = Object.assign({}, real, { [tryItem.cat]: tryItem.id });
   pctx.clearRect(0, 0, pc.width, pc.height);
   pctx.save();
-  pctx.translate(pc.width / 2, pc.height / 2); pctx.scale(2, 2);
+  pctx.translate(pc.width / 2, pc.height * 0.54); pctx.scale(1.84, 1.84);   // baland bosh kiyim ham sig'sin
   if (okImg(im)) pctx.drawImage(im, -HERO_W / 2, -HERO_H / 2, HERO_W, HERO_H);
   drawHeroCosmetics(pctx);
   pctx.restore();
@@ -1230,7 +1429,7 @@ function renderShop() {
   });
   const grid = $("shopGrid"); grid.innerHTML = "";
   SHOP_ITEMS.filter(x => x.cat === shopTab).forEach(item => {
-    const owned = shop.owned.includes(item.id), eq = shop.eq[item.cat] === item.id, can = coinsTotal >= item.price;
+    const owned = shop.owned.includes(item.id), eq = shop.eq[item.cat] === item.id, won = item.ach && ACH.find(a => a.id === item.ach), can = !won && coinsTotal >= item.price;
     const card = document.createElement("div");
     card.className = "shop-item" + (eq ? " eq" : "");
     card.innerHTML = "<button type='button' class='shop-swatch'><canvas width='128' height='128' aria-hidden='true'></canvas></button><div class='shop-meta'><div class='shop-name'></div><div class='shop-price'></div></div><button type='button' class='btn shop-act'></button>";
@@ -1240,7 +1439,7 @@ function renderShop() {
     const th = sw.firstChild; th.getContext("2d").scale(2, 2);
     drawShopItemThumb(th, item);
     meta.firstChild.textContent = item.name;
-    meta.lastChild.textContent = eq ? "Kiyilgan" : owned ? "Sizniki" : fmtSom(item.price);
+    meta.lastChild.textContent = eq ? "Kiyilgan" : owned ? "Sizniki" : won ? "Yutuq uchun" : fmtSom(item.price);
     act.dataset.k = "act-" + item.id;
     if (eq) {
       act.classList.add("alt"); act.textContent = "Yechish";
@@ -1252,6 +1451,7 @@ function renderShop() {
       act.textContent = "Olish";
       if (!can) { act.classList.add("off"); act.setAttribute("aria-disabled", "true"); }
       act.onclick = () => {
+        if (won) { setShopMsg("Sotilmaydi. \"" + won.name + "\" yutug'i uchun beriladi: " + won.txt.toLowerCase() + "."); return; }
         if (coinsTotal < item.price) { setShopMsg("Yana " + fmtSom(item.price - coinsTotal) + " kerak. Uchib tanga yig'ing."); return; }
         coinsTotal -= item.price; LS.set("ketmonCoins", coinsTotal);
         shop.owned.push(item.id);
@@ -1273,8 +1473,8 @@ function goShop() {
   renderShop();
   showScr("sShop");
 }
-function startGame() { stopLoseAudio(); newGame(); buildScene(); scene = "ready"; hideScr(); }
-function pauseGame() { if (scene === "play") { scene = "pause"; $("pauseInfo").textContent = LOCATIONS[curLoc].name + ", " + g.level + "-daraja, " + g.score + " ball"; showScr("sPause"); } }
+function startGame() { stopLoseAudio(); ensureDaily(); newGame(); buildScene(); scene = "ready"; hideScr(); }
+function pauseGame() { if (scene === "play") { scene = "pause"; $("pauseInfo").textContent = LOCATIONS[curLoc].name + ", " + g.level + "-daraja, " + g.score + " ball"; $("pauseDay").textContent = daily.done ? "Bugungi vazifa bajarildi" : "Bugungi vazifa: " + dailyText() + " (" + daily.n + "/" + daily.goal + ")"; showScr("sPause"); } }
 function resumeGame() { if (scene === "pause") { scene = "play"; hideScr(); lastTime = 0; } }
 
 $("bProfOk").onclick = () => {
@@ -1284,6 +1484,7 @@ $("bProfOk").onclick = () => {
   LS.set("ketmonHero", hero); goMap();
 };
 $("bShopBack").onclick = goMap;
+$("bAchBack").onclick = goMap;
 $("bResume").onclick = resumeGame;
 $("bPauseMap").onclick = () => { saveRun(); goMap(); };
 $("bRetry").onclick = startGame;
@@ -1302,7 +1503,7 @@ window.addEventListener("keydown", e => {
   } else if (e.code === "KeyM" && !e.repeat) {
     const on = !(sndOn || musOn); setSound(on); setMusic(on);
   } else if (e.code === "KeyP" || e.code === "Escape") {
-    if (scene === "play") pauseGame(); else if (scene === "pause") resumeGame();
+    if (scene === "play") pauseGame(); else if (scene === "pause") resumeGame(); else if (e.code === "Escape" && (scene === "shop" || scene === "ach")) goMap();
   }
 });
 canvas.addEventListener("pointerdown", e => {
