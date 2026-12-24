@@ -2,89 +2,76 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>O'zbek o'yinlari</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uchar ketmon | O'zbek o'yinlari</title>
+<meta name="description" content="Ketmonda 14 hudud ustidan uching, tanga yig'ing va O'zbekiston quroqini tiking. Brauzerda, bepul.">
+<meta name="theme-color" content="#87C6E8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="ui.css">
 <style>
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(circle at top, #17406a 0%, #0b1624 72%);
-    color: #f6e7c1;
-    font-family: Arial, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+  body { margin: 0; font: 500 20px/1.4 var(--font); color: var(--ink); background: #87C6E8; }
+  .scene {
+    position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 4vw;
+    padding: max(20px, env(safe-area-inset-top)) max(6vw, env(safe-area-inset-right)) 0 max(6vw, env(safe-area-inset-left));
+    --gr: clamp(48px, 13vh, 120px);
+    background:
+      url("images/ground.webp") 0 100% / auto var(--gr) repeat-x,
+      url("images/bg_mid.webp") 50% calc(100% - var(--gr) * .55) / auto 40vh repeat-x,
+      linear-gradient(#87C6E8, #DDF0FA 62%);
   }
-  .wrap { width: 100%; max-width: 760px; text-align: center; }
-  h1 {
-    margin: 0 0 8px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(28px, 5vw, 44px);
-    color: #ffd75e;
-    text-shadow: 0 3px 0 #5a3a1c;
+  .portal { grid-column: 1 / -1; margin: 0; font-weight: 700; }
+  .text { position: relative; z-index: 1; align-self: center; padding-bottom: 24vh; }
+  h1 { margin: 0; line-height: 0; }
+  h1 img { width: min(100%, 60vh, 540px); height: auto; }
+  .lead { margin: 18px 0 20px; max-width: 40ch; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.3; }
+  .btn { --fs-b: 26px; --tap: 60px; padding: 0 1.5em; }
+  .hero { align-self: center; justify-self: center; width: min(100%, 440px); height: auto; margin-bottom: 30vh; animation: fly .8s cubic-bezier(.2,.8,.3,1) both, bob 3.2s .8s ease-in-out infinite alternate; }
+  @keyframes fly { from { transform: translate(-70vw, 18vh) rotate(-16deg); } }
+  @keyframes bob { to { transform: translateY(-14px) rotate(-3deg); } }
+  @media (max-width: 720px) and (orientation: portrait) {
+    .scene { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; text-align: left; }
+    .text { padding: 5vh 0 0; align-self: start; }
+    .hero { width: min(74%, 300px); margin: 2vh 0 calc(var(--gr) + 8vh); }
+    .btn { width: 100%; }
   }
-  .sub { margin: 0 0 28px; color: #cfe6ff; font-size: 16px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; justify-items: center; }
-  .card {
-    width: 100%;
-    max-width: 420px;
-    background: #12304f;
-    border: 3px solid #e0b449;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 8px 0 #07121f;
-    text-align: center;
-    transition: transform .15s ease;
+  @media (orientation: portrait) { h1 img { width: min(100%, 540px); } }
+  @media (max-height: 480px) {
+    .scene { padding-top: 12px; }
+    .portal { font-size: 16px; }
+    .text { padding-bottom: calc(var(--gr) - 14px); }
+    h1 img { width: min(100%, 70vh, 300px); }
+    .lead { margin: 10px 0 12px; font-size: 17px; }
+    .btn { --fs-b: 20px; --tap: 46px; }
+    .hero { width: min(100%, 260px); margin-bottom: calc(var(--gr) + 10px); }
   }
-  .card:hover { transform: translateY(-3px); }
-  .thumb {
-    position: relative;
-    height: 190px;
-    background: #87c6e8 url("images/bg_far.webp") center / cover no-repeat;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 3px solid #e0b449;
-  }
-  .thumb img { height: 138px; width: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
-  .body { padding: 20px; }
-  .body h2 {
-    margin: 0 0 8px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 26px;
-    color: #ffd75e;
-  }
-  .body p { margin: 0 0 18px; font-size: 15px; line-height: 1.5; color: #e6eef8; }
-  .btn {
-    display: inline-block;
-    padding: 12px 28px;
-    border-radius: 12px;
-    background: #e0b449;
-    color: #2b1d12;
-    font-weight: bold;
-    font-size: 17px;
-    text-decoration: none;
-    box-shadow: 0 4px 0 #8a6a1d;
-  }
-  .btn:active { transform: translateY(2px); }
+  /* yonboshlagan telefon: matn osmonda qolsin */
+  @media (orientation: landscape) and (max-height: 420px) { h1 img { height: 22vh; width: auto; } .text { padding-bottom: 32vh; } .lead { font-size: 16px; line-height: 1.2; max-width: 48ch; } }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <h1>O'zbek o'yinlari</h1>
-  <p class="sub">Brauzerda o'ynash uchun milliy o'yinlar</p>
-  <section class="cards">
-    <article class="card">
-      <div class="thumb"><img src="images/hero_3.webp" alt="Uchar ketmon qahramoni"></div>
-      <div class="body">
-        <h2>Uchar ketmon</h2>
-        <p>Ketmonda parvoz qiling, to'siqlardan qoching, tanga yig'ib do'kondan kiyimlar oling.</p>
-        <a class="btn" href="ketmon.html">O'ynash ▶</a>
-      </div>
-    </article>
-  </section>
+<main class="scene">
+  <p class="portal">O'zbek o'yinlari</p>
+  <div class="text">
+    <h1><img src="images/logo.svg" alt="Uchar ketmon" width="282" height="126"></h1>
+    <p class="lead" id="lead">Ketmonga mining, 14 hudud ustidan uching va O'zbekiston quroqini bo'lak‑bo'lak tiking.</p>
+    <a class="btn" href="ketmon.html">O'ynash</a>
+  </div>
+  <img class="hero" src="images/hero_3.webp" alt="" width="240" height="187">
 </main>
+<script>
+  // o'ynagan odamga o'z natijasi ko'rinadi
+  try {
+    const get = k => JSON.parse(localStorage.getItem(k));
+    const best = (get("ketmonTop3") || [])[0], open = get("ketmonOpen");
+    if (best) {
+      document.getElementById("lead").textContent = "Rekordingiz " + best + " ball. " +
+        (open >= 14 ? "14 hududning hammasi ochiq." : open ? "14 hududdan " + open + " tasi tikildi." : "Yana uchamizmi?");
+    }
+  } catch (e) {}
+</script>
 </body>
 </html>

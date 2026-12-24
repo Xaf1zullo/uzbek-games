@@ -2,97 +2,128 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14284F">
 <title>Uchar ketmon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="ui.css">
 <style>
   :root { --u: 8px; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #0b1624; font-family: Georgia, "Times New Roman", serif; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; background: var(--ink); font-family: var(--font); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   #wrap { height: 100%; display: flex; align-items: center; justify-content: center; }
-  #stage { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; background: #87c6e8; overflow: hidden; }
+  #stage {
+    position: relative; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; background: #87c6e8; overflow: hidden;
+    /* o'lchamlar sahna bilan o'sadi, lekin telefonda o'qiladigan chegaradan kichraymaydi */
+    --fs-s: max(12px, calc(var(--u) * 1.35)); --fs-m: max(14px, calc(var(--u) * 1.7)); --fs-b: max(16px, calc(var(--u) * 1.9));
+    --fs-l: max(17px, calc(var(--u) * 2.4)); --fs-xl: max(26px, calc(var(--u) * 4));
+    --tap: max(44px, calc(var(--u) * 4.6)); --gap: max(8px, calc(var(--u) * 1));
+  }
   canvas { width: 100%; height: 100%; display: block; }
-  .scr { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8, 22, 42, .74); color: #f6e7c1; }
+  .scr { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: var(--gap); background: rgba(20, 40, 79, .5); color: var(--ink); font: 500 var(--fs-m)/1.25 var(--font); }
   .scr.on { display: flex; }
-  .panel { background: #12304f; border: calc(var(--u) * .35) solid #e0b449; border-radius: calc(var(--u) * 1.8); padding: calc(var(--u) * 2.2) calc(var(--u) * 3.2); text-align: center; max-width: 94%; box-shadow: 0 calc(var(--u) * .6) 0 #07121f; }
-  h2 { margin: 0 0 calc(var(--u) * 1); font-size: calc(var(--u) * 3.4); color: #ffd75e; text-shadow: 0 calc(var(--u) * .2) 0 #5a3a1c; }
-  p, label, .small { font-size: calc(var(--u) * 1.7); margin: calc(var(--u) * .6) 0; font-family: Arial, sans-serif; }
-  .small { opacity: .8; font-size: calc(var(--u) * 1.4); }
-  input { font-size: calc(var(--u) * 2.1); padding: calc(var(--u) * .7) calc(var(--u) * 1); border-radius: calc(var(--u) * .8); border: 2px solid #e0b449; background: #f6e7c1; color: #2b1d12; width: 100%; text-align: center; font-family: Arial, sans-serif; }
-  .btn { font: bold calc(var(--u) * 2) Arial, sans-serif; padding: calc(var(--u) * .9) calc(var(--u) * 2.4); margin: calc(var(--u) * .5); border: 0; border-radius: calc(var(--u) * 1.1); background: #e0b449; color: #2b1d12; box-shadow: 0 calc(var(--u) * .4) 0 #8a6a1d; cursor: pointer; text-decoration: none; display: inline-block; }
-  .btn:active { transform: translateY(2px); }
-  .btn.alt { background: #2f6f9f; color: #fff; box-shadow: 0 calc(var(--u) * .4) 0 #1b4468; }
-  .row { display: flex; gap: calc(var(--u) * 1.6); align-items: center; justify-content: center; }
-  .field { flex: 1; }
-  #prevHero { width: calc(var(--u) * 15); height: auto; }
-  #grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * .7); margin: calc(var(--u) * .8) 0; }
-  .loc { padding: calc(var(--u) * .65) calc(var(--u) * .55); border-radius: calc(var(--u) * .9); background: #1c466f; border: 2px solid #2f6f9f; font: bold calc(var(--u) * 1.25) Arial, sans-serif; min-height: calc(var(--u) * 5.2); display: flex; flex-direction: column; justify-content: center; gap: 2px; line-height: 1.15; }
-  .loc small { font-weight: normal; opacity: .85; font-size: calc(var(--u) * 1.0); }
-  .loc.open { background: #e0b449; color: #2b1d12; border-color: #fff3c4; cursor: pointer; }
-  .loc.lock { opacity: .65; color: #f6e7c1; }
-  button:focus-visible, a:focus-visible { outline: 3px solid #5cf2ff; outline-offset: 2px; }
-  .shop-top { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * 1); }
-  .shop-top h2 { margin: 0; }
-  .shop-bal { font: bold calc(var(--u) * 2) Arial, sans-serif; background: #1c466f; border: 2px solid #e0b449; border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); color: #ffd75e; display: inline-flex; align-items: center; gap: calc(var(--u) * .5); }
-  .coin-ic { width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); vertical-align: middle; }
-  .shop-body { display: flex; gap: calc(var(--u) * 1.6); align-items: stretch; }
-  .shop-side { width: calc(var(--u) * 21); background: #0e253e; border: 2px solid #2f6f9f; border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * 1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .6); }
-  #shopPrev { width: calc(var(--u) * 18); height: auto; display: block; background: radial-gradient(circle, rgba(135,198,232,.25), transparent 72%); border-radius: calc(var(--u) * 1); }
-  .shop-main { flex: 1; display: flex; flex-direction: column; }
-  .shop-tabs { display: flex; gap: calc(var(--u) * .8); justify-content: center; margin-bottom: calc(var(--u) * 1); }
-  .shop-tab { font: bold calc(var(--u) * 1.6) Arial, sans-serif; padding: calc(var(--u) * .6) calc(var(--u) * 1.4); border-radius: calc(var(--u) * .9); border: 2px solid #2f6f9f; background: #1c466f; color: #f6e7c1; cursor: pointer; }
-  .shop-tab.on { background: #e0b449; color: #2b1d12; border-color: #fff3c4; }
-  .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * .9); }
-  .shop-item { background: #1c466f; border: 2px solid #2f6f9f; border-radius: calc(var(--u) * 1); padding: calc(var(--u) * .8) calc(var(--u) * 1); display: flex; align-items: center; gap: calc(var(--u) * .9); text-align: left; }
-  .shop-item.eq { border-color: #ffd75e; background: #235584; }
-  .shop-swatch { width: calc(var(--u) * 4.8); height: calc(var(--u) * 4.8); border-radius: calc(var(--u) * .9); border: 2px solid #fff3c4; background: radial-gradient(circle, #1f4d78, #0d233a); overflow: hidden; flex-shrink: 0; }
-  .shop-meta { flex: 1; min-width: 0; }
-  .shop-name { font: bold calc(var(--u) * 1.45) Arial, sans-serif; color: #f6e7c1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shop-price { font: calc(var(--u) * 1.25) Arial, sans-serif; color: #ffd75e; margin-top: 2px; }
-  .shop-act { font: bold calc(var(--u) * 1.3) Arial, sans-serif; padding: calc(var(--u) * .55) calc(var(--u) * 1); border: 0; border-radius: calc(var(--u) * .8); background: #e0b449; color: #2b1d12; cursor: pointer; flex-shrink: 0; }
-  .shop-act.alt { background: #2f6f9f; color: #fff; }
-  .shop-act.off { opacity: .48; cursor: not-allowed; }
-  #shopMsg { min-height: calc(var(--u) * 1.8); margin-top: calc(var(--u) * .7); color: #ffd75e; }
-  .top3-box { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * .8); flex-wrap: wrap; margin: calc(var(--u) * .7) 0; }
-  .top3-lbl { font: bold calc(var(--u) * 1.4) Arial, sans-serif; color: #cfe6ff; }
-  .top3-pill { display: inline-flex; align-items: center; gap: calc(var(--u) * .45); padding: calc(var(--u) * .35) calc(var(--u) * 1); border-radius: 99px; background: #1c466f; border: 2px solid #2f6f9f; font: bold calc(var(--u) * 1.45) Arial, sans-serif; color: #f6e7c1; }
-  .top3-pill.r1 { border-color: #ffd75e; background: #5a4312; color: #ffd75e; }
-  .top3-pill.r2 { border-color: #cfd8dc; background: #2d4256; color: #eef5f9; }
-  .top3-pill.r3 { border-color: #cd7f32; background: #442b1c; color: #f5cba7; }
-  .ov-panel { min-width: 48%; background: linear-gradient(180deg, #163a5f, #0f2740); }
-  .ov-badge { display: inline-block; padding: calc(var(--u) * .3) calc(var(--u) * 1.1); border-radius: 99px; background: #e0b449; color: #2b1d12; font: bold calc(var(--u) * 1.3) Arial, sans-serif; margin-bottom: calc(var(--u) * .6); }
-  .ov-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 1); margin: calc(var(--u) * 1.1) 0; }
-  .ov-stat { background: #0d233a; border: 2px solid #2f6f9f; border-radius: calc(var(--u) * 1.1); padding: calc(var(--u) * .9) calc(var(--u) * .8); }
-  .ov-stat-k { font: calc(var(--u) * 1.25) Arial, sans-serif; color: #9fc4e8; }
-  .ov-stat-v { font: bold calc(var(--u) * 2.2) Georgia, serif; color: #ffd75e; margin: calc(var(--u) * .25) 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * .35); white-space: nowrap; }
-  .ov-stat-v small { font-size: calc(var(--u) * 1.25); font-family: Arial, sans-serif; font-weight: bold; }
-  .ov-stat-s { font: calc(var(--u) * 1.2) Arial, sans-serif; color: #cfe6ff; opacity: .85; }
-  /* kichik ekran (telefon): yozuv va tugmalar o'qiladigan, bosiladigan o'lchamda */
-  .small-ui .scr .panel { max-width: 98%; max-height: 98%; overflow-y: auto; }
-  .small-ui p, .small-ui label, .small-ui .small { font-size: 12px; }
-  .small-ui .btn { display: inline-flex; align-items: center; vertical-align: middle; font-size: 14px; min-height: 40px; padding: 8px 16px; }
-  .small-ui input { font-size: 16px; }
-  .small-ui #sMap .panel { width: 98% !important; padding: 6px 10px !important; }
-  .small-ui #sMap h2 { font-size: 19px; margin-bottom: 2px; }
-  .small-ui #sMap p { margin: 2px 0; }
-  .small-ui .loc { font-size: 12.5px; min-height: 46px; padding: 3px 2px; }
-  .small-ui .loc small { font-size: 11px; line-height: 1.05; opacity: 1; }
-  .small-ui .top3-box { margin: 3px 0; }
-  .small-ui .top3-lbl, .small-ui .top3-pill { font-size: 12px; }
-  .small-ui #sShop .panel { width: 98% !important; padding: 8px 12px; }
-  .small-ui .shop-top { margin-bottom: 6px; }
-  .small-ui .shop-bal { font-size: 14px; }
-  .small-ui .shop-side { width: 21%; padding: 4px; }
-  .small-ui #shopPrev { width: 100%; }
-  .small-ui .shop-tabs { margin-bottom: 6px; }
-  .small-ui .shop-tab { font-size: 13px; min-height: 40px; }
-  .small-ui .shop-item { padding: 5px 6px; gap: 6px; }
-  .small-ui .shop-name { font-size: 12px; white-space: normal; }
-  .small-ui .shop-price { font-size: 12px; }
-  .small-ui .shop-act { font-size: 12px; min-width: 54px; min-height: 40px; padding: 4px 7px; }
-  .small-ui .shop-swatch { width: 32px; height: 32px; }
-  .small-ui .ov-badge, .small-ui .ov-stat-k, .small-ui .ov-stat-s, .small-ui .ov-stat-v small { font-size: 12px; }
-  .small-ui .ov-stat-v { font-size: 17px; }
-  #rotate { display: none; position: absolute; inset: 0; background: #0b1624; color: #ffd75e; align-items: center; justify-content: center; text-align: center; font: bold 20px Arial; padding: 20px; z-index: 9; }
+  .scr.full { background: var(--paxta); }
+  h2 { margin: 0; font: 800 var(--fs-xl)/1 var(--font); }
+  p { margin: 0; }
+  .muted { color: var(--ink-2); font-size: var(--fs-s); }
+  .coin-ic { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
+  .btns { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center; }
+  .snd { display: inline-flex; gap: var(--gap); }
+  .icon-b { width: var(--tap); padding: 0; }
+  .icon-b.off { color: var(--ink-2); background: #D5DEEA; }
+
+  /* mato varaq: tepasida jiyak */
+  .cloth { background: var(--mato); border-radius: calc(var(--u) * 1); overflow: hidden; max-width: 100%; max-height: 100%; }
+  .cloth::before { content: ""; display: block; height: max(12px, calc(var(--u) * 1.8)); background: var(--jiyak) 0 0 / auto 100%; }
+  .cloth-in { padding: max(12px, calc(var(--u) * 2.2)) max(16px, calc(var(--u) * 3)); display: flex; flex-direction: column; gap: max(10px, calc(var(--u) * 1.5)); }
+
+  #sLoad { flex-direction: column; gap: calc(var(--u) * 2); font-size: var(--fs-l); font-weight: 700; }
+  #sLoad img, #rotate img { width: min(70%, 420px); height: auto; }
+
+  /* qahramon tanlash */
+  .heroes { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gap); border: 0; margin: 0; padding: 0; min-width: 0; }
+  .heroes label { position: relative; cursor: pointer; border-radius: calc(var(--u) * .8); background: var(--paxta); padding: calc(var(--u) * .8); display: block; }
+  .heroes img { width: max(76px, calc(var(--u) * 12.5)); height: auto; display: block; }
+  .heroes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .heroes label:has(:checked) { background: var(--zar) var(--p1) 0 0 / max(20px, calc(var(--u) * 3)); }
+  .heroes label:has(:focus-visible) { outline: 3px solid var(--anor); outline-offset: 2px; }
+  .name-row { display: flex; gap: var(--gap); align-items: flex-end; }
+  .name-row label { flex: 1; font-weight: 700; }
+  .name-row input { display: block; width: 100%; height: var(--tap); margin-top: .25em; padding: 0 .7em; border: 2px solid var(--ink); border-radius: .4em; background: #fff; color: var(--ink); font: 700 max(16px, var(--fs-b))/1 var(--font); }
+  .name-row input::placeholder { color: #66738E; font-weight: 500; }
+
+  /* O'zbekiston quroqi */
+  #sMap { padding: calc(var(--gap) * .9); align-items: stretch; }
+  #grid { flex: 1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: max(3px, calc(var(--u) * .35)); }
+  .patch {
+    --c: var(--nil); --p: var(--p1); position: relative; min-width: 0; padding: .3em max(8px, calc(var(--u) * 1.6)); border: 0; border-radius: calc(var(--u) * .5);
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .1em; text-align: left; overflow: hidden;
+    font: 800 max(14px, calc(var(--u) * 2.4))/1 var(--font); color: #fff; background: var(--c) var(--p) 0 0 / max(26px, calc(var(--u) * 4.4)); cursor: pointer; transition: filter .15s ease-out, transform .1s ease-out;
+  }
+  .patch.zar { color: var(--ink); }
+  .patch::after { content: ""; position: absolute; inset: max(3px, calc(var(--u) * .45)); border: max(1px, calc(var(--u) * .16)) dashed currentColor; border-radius: calc(var(--u) * .3); opacity: .7; pointer-events: none; }
+  .patch small { font: 500 var(--fs-s)/1.1 var(--font); }
+  .patch:not(:disabled):hover { filter: brightness(1.12); }
+  .patch:not(:disabled):active { transform: scale(.97); }
+  .patch:disabled { color: var(--ink-2); background: none; cursor: not-allowed; font-weight: 700; }
+  .patch.next { color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #fff) var(--done), #fff var(--done)); }
+  .patch.fresh { animation: tik .7s .15s cubic-bezier(.3, 1.5, .5, 1) both; z-index: 1; }
+  @keyframes tik { from { transform: scale(1.35) rotate(-7deg); } }
+  .q-head { grid-area: 1 / 3 / 2 / 6; align-self: center; padding: 0 .6em; min-width: 0; }
+  .q-head h2 { font-size: var(--fs-l); line-height: 1.05; overflow-wrap: anywhere; }
+  .q-rec { grid-area: 4 / 1 / 5 / 3; align-self: center; padding: 0 .4em; }
+  .q-nav { grid-area: 5 / 1 / 6 / 6; align-self: end; flex-wrap: nowrap; }
+  .q-shop { grid-area: 5 / 8 / 6 / 11; align-self: end; justify-self: end; }
+  .q-nav .btn, .q-shop { margin-bottom: .25em; }
+  .q-rec .best { font-size: max(15px, calc(var(--u) * 2.4)); gap: .6em; }
+  .q-shop { flex-direction: column; gap: .1em; padding: .35em 1.2em; }
+  .q-shop span { font-weight: 700; font-size: var(--fs-m); }
+
+  /* natijalar ro'yxati */
+  .best { list-style: none; margin: .15em 0 0; padding: 0; display: flex; gap: .8em; font: 800 var(--fs-l)/1 var(--font); font-variant-numeric: tabular-nums; }
+  .best li:nth-child(n+2) { color: var(--ink-2); font-weight: 700; }
+  .best li.now { color: var(--anor); }
+
+  /* do'kon */
+  #sShop { padding: 0; align-items: stretch; }
+  .shop-side { width: 32%; flex: none; padding: var(--gap) calc(var(--gap) * 1.5); display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: var(--firuza) var(--p4) 0 0 / max(40px, calc(var(--u) * 7)); }
+  .shop-side h2 { padding-top: .15em; }
+  #shopPrev { width: 100%; height: auto; display: block; }
+  #shopEqInfo { min-height: 2.5em; font-weight: 700; }
+  .shop-main { flex: 1; min-width: 0; padding: var(--gap) calc(var(--gap) * 1.5); display: flex; flex-direction: column; gap: var(--gap); }
+  .shop-top { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); }
+  .shop-bal { font: 800 var(--fs-l)/1 var(--font); white-space: nowrap; }
+  .shop-tabs { display: flex; border-bottom: 3px solid var(--ink); }
+  .shop-tab { flex: 1; min-height: var(--tap); border: 0; border-radius: calc(var(--u) * .6) calc(var(--u) * .6) 0 0; background: none; color: var(--ink); font: 700 var(--fs-b)/1 var(--font); cursor: pointer; }
+  .shop-tab:hover { background: #DCE8F6; }
+  .shop-tab.on { background: var(--ink); color: #fff; }
+  .shop-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .shop-item { min-width: 0; background: var(--mato); border-radius: calc(var(--u) * .8); padding: calc(var(--gap) * .8); display: flex; align-items: center; gap: var(--gap); }
+  .shop-item.eq { box-shadow: inset 0 0 0 max(2px, calc(var(--u) * .3)) var(--firuza); }
+  .shop-swatch { width: max(44px, min(calc(var(--u) * 10.5), calc(var(--u) * 13 - 28px))); aspect-ratio: 1; padding: 0; border: 0; border-radius: calc(var(--u) * .6); background: #D5E6F5; overflow: hidden; flex: none; cursor: pointer; }
+  .shop-swatch[aria-pressed="true"] { box-shadow: 0 0 0 max(2px, calc(var(--u) * .3)) var(--anor); }
+  .shop-meta { flex: 1; min-width: 0; line-height: 1.1; }
+  .shop-name { font-weight: 800; font-size: var(--fs-m); }
+  .shop-price { font-size: var(--fs-s); color: var(--ink-2); margin-top: .2em; font-weight: 700; white-space: nowrap; }
+  .shop-act { --fs-b: max(14px, calc(var(--u) * 1.6)); padding: 0 .6em; flex: none; }
+  .shop-act.off { background: #D5DEEA; color: var(--ink-2); box-shadow: none; }
+  #shopMsg { min-height: 1.25em; font-weight: 700; color: var(--anor); }
+  #shopMsg.ok { color: var(--firuza); }
+
+  /* natija */
+  .over { display: flex; width: max(70%, min(560px, 100%)); }
+  .over::before { display: none; }
+  .ov-score { width: 32%; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; padding: var(--gap); text-align: center; color: #fff; background: var(--nil) var(--p2) 0 0 / max(32px, calc(var(--u) * 5.4)); font-weight: 700; }
+  .over.rec .ov-score { color: var(--ink); background-color: var(--zar); }
+  .ov-score b { font: 800 max(64px, calc(var(--u) * 11))/.8 var(--font); font-variant-numeric: tabular-nums; }
+  .over .cloth-in { flex: 1; min-width: 0; }
+  .ov-new { font-weight: 800; color: var(--anor); font-size: var(--fs-b); }
+  #sOver p:empty { display: none; }
+  #ovTotal { color: var(--ink-2); margin-left: .5em; }
+  #rotate { display: none; position: fixed; inset: 0; background: var(--paxta); color: var(--ink); flex-direction: column; gap: 28px; align-items: center; justify-content: center; text-align: center; font: 700 22px/1.3 var(--font); padding: 24px; z-index: 9; }
+  #rotate svg { width: 84px; height: 84px; }
   @media (orientation: portrait) and (max-width: 700px) { #rotate { display: flex; } }
 </style>
 </head>
@@ -101,89 +132,78 @@
   <div id="stage">
     <canvas id="c" width="1600" height="900"></canvas>
 
-    <div class="scr on" id="sLoad"><div class="panel"><h2>Uchar ketmon</h2><p>Yuklanmoqda...</p></div></div>
+    <div class="scr full on" id="sLoad"><img src="images/logo.svg" alt="Uchar ketmon" width="282" height="126"><p>Yuklanmoqda</p></div>
 
     <div class="scr" id="sProfile">
-      <div class="panel" style="width: 62%">
-        <h2>Qahramonni tanlang</h2>
-        <div class="row">
-          <img id="prevHero" alt="">
-          <div class="field">
-            <label>Ismingiz<input id="inName" maxlength="16" placeholder="Masalan: Anvar" autocomplete="off"></label>
-            <label>Yoshingiz (ixtiyoriy)<input id="inAge" type="number" min="1" max="99" inputmode="numeric" placeholder="Masalan: 25"></label>
-          </div>
+      <div class="cloth"><div class="cloth-in">
+        <h2>Kim uchadi?</h2>
+        <fieldset class="heroes" id="heroes" aria-label="Qahramon"></fieldset>
+        <div class="name-row">
+          <label>Ismingiz<input id="inName" maxlength="16" placeholder="Masalan: Anvar" autocomplete="off"></label>
+          <button class="btn" id="bProfOk">Davom etish</button>
         </div>
-        <p class="small">Qahramon ko'rinishi yoshingizga qarab tanlanadi. Ma'lumot faqat shu qurilmada saqlanadi.</p>
-        <button class="btn" id="bProfOk">Davom etish</button>
-      </div>
+        <p class="muted">Ism faqat shu qurilmada saqlanadi.</p>
+      </div></div>
     </div>
 
-    <div class="scr" id="sMap">
-      <div class="panel" style="width: 92%; padding: calc(var(--u) * 1.6) calc(var(--u) * 2.2)">
-        <h2>O'zbekiston xaritasi (14 hudud)</h2>
-        <p id="mapHello"></p>
-        <div id="grid"></div>
-        <div class="top3-box" id="mapInfo"></div>
-        <button class="btn" id="bShop">★ Do'kon</button>
-        <button class="btn alt" id="bChange">Ismni o'zgartirish</button>
-        <a class="btn alt" href="index.html">← Bosh sahifa</a>
-      </div>
-    </div>
+    <div class="scr full" id="sMap"><div id="grid"></div></div>
 
-    <div class="scr" id="sShop">
-      <div class="panel" style="width: 88%">
+    <div class="scr full" id="sShop">
+      <div class="shop-side">
+        <h2>Do'kon</h2>
+        <canvas id="shopPrev" width="480" height="374"></canvas>
+        <p id="shopEqInfo"></p>
+      </div>
+      <div class="shop-main">
         <div class="shop-top">
-          <h2>Do'kon</h2>
+          <button class="btn alt" id="bShopBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Xaritaga</button>
           <div class="shop-bal"><img id="shopCoinIc" class="coin-ic" alt=""> <span id="shopCoins">0</span></div>
-          <button class="btn alt" id="bShopBack" style="margin:0">Xaritaga</button>
         </div>
-        <div class="shop-body">
-          <div class="shop-side">
-            <canvas id="shopPrev" width="240" height="187"></canvas>
-            <p class="small" id="shopEqInfo" style="margin:0"></p>
-          </div>
-          <div class="shop-main">
-            <div class="shop-tabs" id="shopTabs"></div>
-            <div class="shop-grid" id="shopGrid"></div>
-            <p class="small" id="shopMsg"></p>
-          </div>
-        </div>
+        <div class="shop-tabs" id="shopTabs"></div>
+        <div class="shop-grid" id="shopGrid"></div>
+        <p id="shopMsg" role="status"></p>
       </div>
     </div>
 
     <div class="scr" id="sPause">
-      <div class="panel"><h2>Pauza</h2>
-        <button class="btn" id="bResume">Davom etish</button>
-        <button class="btn alt" id="bPauseMap">Xaritaga</button>
-      </div>
+      <div class="cloth"><div class="cloth-in">
+        <div><h2>Pauza</h2><p id="pauseInfo"></p></div>
+        <div class="btns">
+          <button class="btn" id="bResume">Davom etish</button>
+          <button class="btn alt" id="bPauseMap">Xaritaga</button>
+          <span class="snd"></span>
+        </div>
+      </div></div>
     </div>
 
     <div class="scr" id="sOver">
-      <div class="panel ov-panel">
-        <div class="ov-badge" id="ovRec" style="display:none">★ Yangi rekord!</div>
-        <div class="ov-badge" id="ovNew" style="display:none"></div>
-        <h2>Yutqazdingiz!</h2>
-        <div class="ov-stats">
-          <div class="ov-stat"><div class="ov-stat-k">Ball</div><div class="ov-stat-v" id="ovScore">0</div><div class="ov-stat-s" id="ovLvl">Daraja 1</div></div>
-          <div class="ov-stat"><div class="ov-stat-k">Yig'ilgan pul</div><div class="ov-stat-v"><img id="ovCoinIc" class="coin-ic" alt=""><span id="ovCoins">+0</span><small>so'm</small></div><div class="ov-stat-s" id="ovTotal">Jami: 0 so'm</div></div>
-          <div class="ov-stat"><div class="ov-stat-k">Eng yaxshi</div><div class="ov-stat-v" id="ovBest">—</div><div class="ov-stat-s">Rekord</div></div>
+      <div class="cloth over" id="ovBox">
+        <div class="ov-score"><b id="ovScore">0</b>ball<span id="ovLvl"></span></div>
+        <div class="cloth-in">
+          <h2 id="ovTitle">Yutqazdingiz</h2>
+          <p class="ov-new" id="ovNew"></p>
+          <p><img id="ovCoinIc" class="coin-ic" alt=""> <b id="ovCoins"></b> <span id="ovTotal"></span></p>
+          <p id="ovNext"></p>
+          <div id="ovTop"></div>
+          <div class="btns">
+            <button class="btn" id="bRetry">Qayta uchish</button>
+            <button class="btn alt" id="bOverMap">Xaritaga</button>
+            <span class="snd"></span>
+          </div>
         </div>
-        <div class="top3-box" id="ovTop"></div>
-        <button class="btn" id="bRetry">Qayta o'ynash</button>
-        <button class="btn alt" id="bOverMap">Xaritaga</button>
       </div>
     </div>
 
-    <div id="rotate">Telefonni yotqizing (gorizontal holatda o'ynang)</div>
+    <div id="rotate"><img src="images/logo.svg" alt="Uchar ketmon" width="282" height="126"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="17" width="38" height="22" rx="4"/><path d="M36 28h.01M14 10a14 14 0 0 1 18-2M32 2v6h-6"/></svg>O'ynash uchun telefonni yonboshiga buring</div>
   </div>
 </div>
 
 <script>
 // ===== SOZLAMALAR =====
-// O'z ovozlaringizni (ruxsati bor yoki o'zingiz yozgan) "sounds" papkasiga qo'ying
-// va fayl nomlarini shu yerga yozing. Bo'sh qoldirsangiz, oddiy tovushlar chalinadi.
+// O'z ovozlaringizni (ruxsati bor yoki o'zingiz yozgan) "ovozlar" papkasiga qo'ying
+// va fayl nomlarini shu yerga yozing. Bo'sh qoldirsangiz, o'yin o'zi yasagan tovush chalinadi.
 const SOUNDS = {
-  flap: [],   // masalan: ["sounds/uch1.mp3", "sounds/uch2.mp3"]
+  flap: [],   // masalan: ["ovozlar/uch1.mp3", "ovozlar/uch2.mp3"]
   hit:  [],   // to'siqqa urilganda
   lose: [
     "ovozlar/70-75 legenda auuuuu.ogg",
@@ -198,8 +218,9 @@ const SOUNDS = {
   ],          // yutqazganda
   coin: [],   // tanga olganda
   heart: [],  // yurak olganda
-  laser: [],  // dron lazeri
-  turbo: []   // turbo kuchaytirgich
+  turbo: [],  // turbo kuchaytirgich
+  level: [],  // yangi daraja
+  music: []   // fon musiqasi (bitta fayl, aylanib chalinadi)
 };
 
 // ===== RASM MA'LUMOTLARI (images/assets.json dan; 1600x900 fazo) =====
@@ -307,9 +328,9 @@ let coinsTotal = Number(LS.get("ketmonCoins", 0)) || 0;
 
 // ===== DO'KON MA'LUMOTLARI (TODO: haqiqiy sprite rasmlar qo'shish) =====
 const SHOP_CATS = [
-  ["doppi", "Do'ppilar (4)"],
-  ["chopon", "Choponlar (3)"],
-  ["ketmon", "Ketmonlar (3)"]
+  ["doppi", "Do'ppi"],
+  ["chopon", "Chopon"],
+  ["ketmon", "Ketmon"]
 ];
 const SHOP_ITEMS = [
   { id: "doppi_red",    cat: "doppi",  name: "Baxmal do'ppi",    price: 20,  color: "#9e1b32", trim: "#ffd75e", icon: "♦" },
@@ -343,51 +364,170 @@ function heroIndex(age) {
 const okImg = im => im && im.complete && im.naturalWidth > 0;
 
 // ===== TOVUSH =====
-let audioCtx;
+let audioCtx, sfxBus, musBus, musicSrc = null, musicLoading = false;
+let sndOn = LS.get("ketmonSound", true) !== false, musOn = LS.get("ketmonMusic", true) !== false;
+const MUSIC_VOL = 0.3, SR = 22050;
+const SFX_VOL = { flap: 0.22, hit: 0.6, lose: 0.5, coin: 0.3, heart: 0.4, turbo: 0.45, level: 0.4 };
+
 function unlockAudio() {
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const lim = audioCtx.createDynamicsCompressor(); lim.connect(audioCtx.destination);   // ovozlar qo'shilganda xirillamasin
+      sfxBus = audioCtx.createGain(); sfxBus.connect(lim);
+      musBus = audioCtx.createGain(); musBus.gain.value = MUSIC_VOL; musBus.connect(lim);
+    }
+    if (audioCtx.state !== "running" && !document.hidden) audioCtx.resume();
+    startMusic();
   } catch (e) {}
 }
-function beep(freq, dur, type, vol, delay) {
+
+// --- tovush yasash: hammasi kodda hisoblanadi, fayl kerak emas ---
+function normalize(d, peak) {
+  let m = 0; for (const v of d) m = Math.max(m, Math.abs(v));
+  if (m > 0) for (let i = 0; i < d.length; i++) d[i] *= peak / m;
+  return d;
+}
+function make(sec, fn) {
+  const n = Math.floor(sec * SR), d = new Float32Array(n), fade = Math.floor(0.012 * SR);
+  for (let i = 0; i < n; i++) d[i] = fn(i / SR, i) * Math.min(1, (n - i) / fade);
+  return normalize(d, 0.9);
+}
+// dutorga o'xshash chertma tor (Karplus-Strong); d ichiga qo'shadi, oxiri boshiga aylanib o'tadi
+function pluck(d, at, freq, sec, vol, damp) {
+  const len = SR / freq - 0.5, N = Math.max(2, Math.floor(len)), frac = len - N, buf = new Float32Array(N + 1);
+  let lp = 0;
+  for (let i = 0; i <= N; i++) { lp += 0.55 * ((Math.random() * 2 - 1) - lp); buf[i] = lp; }
+  const n = Math.floor(sec * SR), start = Math.floor(at * SR);
+  let p = 0, prev = 0, w = start % d.length;
+  for (let i = 0; i < n; i++) {
+    const nx = p === N ? 0 : p + 1;
+    const x = buf[p] * frac + buf[nx] * (1 - frac);   // aniq balandlik uchun kasr kechikish
+    const y = damp * 0.5 * (x + prev); prev = x;
+    const out = buf[p]; buf[p] = y; p = nx;
+    d[w] += out * vol * Math.min(1, (n - i) / 400);
+    if (++w === d.length) w = 0;
+  }
+}
+function bell(t, f, k) { return (Math.sin(6.2832 * f * t) + 0.45 * Math.sin(6.2832 * f * 2.76 * t) * Math.exp(-t * k) + 0.2 * Math.sin(6.2832 * f * 5.4 * t) * Math.exp(-t * k * 2)) * Math.exp(-t * k); }
+function notes(sec, list) {   // [vaqt, chastota] ro'yxatidan chertma tor ohangi
+  const d = new Float32Array(Math.floor(sec * SR));
+  list.forEach(([at, f]) => pluck(d, at, f, Math.min(0.7, sec - at), 1, 0.996));
+  return normalize(d, 0.9);
+}
+const SYNTH = {
+  // qanotdek havo shovqini
+  flap: () => { let a = 0, b = 0; return make(0.2, t => { const k = 0.08 + 0.3 * Math.sin(Math.PI * Math.min(1, t / 0.16)); a += k * (Math.random() * 2 - 1 - a); b += 0.05 * (a - b); return (a - b) * Math.sin(Math.PI * Math.min(1, t / 0.2)) ** 1.5; }); },
+  // yog'ochga urilish
+  hit: () => { let a = 0; return make(0.35, t => { a += 0.35 * (Math.random() * 2 - 1 - a); return Math.sin(6.2832 * (70 * t + 5 * (1 - Math.exp(-t * 28)))) * Math.exp(-t * 13) + a * 1.4 * Math.exp(-t * 55) + 0.4 * Math.sin(6.2832 * 410 * t) * Math.exp(-t * 45); }); },
+  coin: () => make(0.45, t => bell(t, 1568, 11) * 0.7 + (t > 0.055 ? bell(t - 0.055, 2093, 9) : 0)),
+  heart: () => notes(0.95, [[0, 440], [0.1, 554.4], [0.2, 659.3], [0.3, 880]]),
+  level: () => notes(1.1, [[0, 293.7], [0.11, 440], [0.22, 587.3], [0.36, 493.9], [0.47, 587.3]]),
+  turbo: () => { let a = 0; return make(0.7, t => { a += (0.05 + 0.5 * t) * (Math.random() * 2 - 1 - a); const e = Math.sin(Math.PI * Math.min(1, t / 0.7)); return a * e + 0.35 * Math.sin(6.2832 * (180 * t + 420 * t * t)) * e; }); },
+  lose: () => notes(1.3, [[0, 440], [0.18, 392], [0.36, 349.2], [0.58, 293.7], [0.6, 146.8]])
+};
+const sfxBuf = {};
+function toBuffer(d) { const b = audioCtx.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); return b; }
+function playSynth(kind, rate) {
   try {
     unlockAudio();
-    if (!audioCtx) return;
-    const t0 = audioCtx.currentTime + (delay || 0) / 1000;
-    const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
-    o.type = type || "square"; o.frequency.setValueAtTime(freq, t0);
-    gn.gain.setValueAtTime(vol || 0.07, t0);
-    gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    o.connect(gn); gn.connect(audioCtx.destination);
-    o.start(t0); o.stop(t0 + dur);
+    if (!audioCtx || !SYNTH[kind]) return;
+    const src = audioCtx.createBufferSource(), gn = audioCtx.createGain();
+    src.buffer = sfxBuf[kind] || (sfxBuf[kind] = toBuffer(SYNTH[kind]()));
+    src.playbackRate.value = rate || 1; gn.gain.value = SFX_VOL[kind];
+    src.connect(gn); gn.connect(sfxBus); src.start();
   } catch (e) {}
 }
-const FALLBACK = {
-  flap:  () => beep(520, 0.12, "triangle"),
-  hit:   () => { beep(180, 0.2, "sawtooth", 0.09); },
-  lose:  () => { beep(220, 0.25, "sawtooth"); beep(150, 0.35, "sawtooth", 0.08, 180); },
-  coin:  () => { beep(880, 0.08, "square", 0.05); beep(1320, 0.12, "square", 0.05, 70); },
-  heart: () => { beep(660, 0.1, "triangle"); beep(880, 0.1, "triangle", 0.07, 90); beep(1100, 0.16, "triangle", 0.07, 180); },
-  laser: () => { beep(920, 0.08, "sawtooth", 0.06); beep(420, 0.14, "sawtooth", 0.05, 60); },
-  turbo: () => { beep(520, 0.08, "triangle", 0.07); beep(780, 0.1, "triangle", 0.07, 70); beep(1170, 0.18, "triangle", 0.08, 150); }
-};
+
+// --- fon musiqasi: shu o'yin uchun yozilgan ohang, 6/8 raqs usuli, dutor va doira ---
+const STEP = 0.17;
+const TUNE = (() => {   // har qator 4 takt, har taktda 6 qadam; raqam = re (D4) dan yarim tonlar, _ = davom
+  const A = "7 _ 7 9 10 9|7 _ 5 3 _ _|5 _ 7 5 3 2|0 _ _ 0 _ _", A2 = "7 _ 7 9 10 9|7 _ 5 3 _ _|3 5 3 2 _ -2|0 _ _ 0 _ _";
+  const B = "12 _ 10 12 14 12|10 _ 9 7 _ _|9 _ 10 9 7 5|7 _ _ 7 _ _", C = "7 10 9 7 5 3|5 9 7 5 3 2|3 7 5 3 2 0|2 _ -2 0 _ _";
+  return [A, A2, B, B, C, A2].join("|").replace(/\|/g, " ").split(" ");
+})();
+async function renderMusic() {   // bo'lak-bo'lak hisoblanadi, o'yin qotib qolmaydi
+  const d = new Float32Array(Math.floor(TUNE.length * STEP * SR)), D4 = 293.66;
+  for (let i = 0; i < TUNE.length; i++) {
+    const n = TUNE[i];
+    if (!document.hidden) await new Promise(res => setTimeout(res, 12));
+    const at = i * STEP, st = i % 6;
+    if (n !== "_") {
+      let len = 1; while (i + len < TUNE.length && TUNE[i + len] === "_") len++;
+      const f = D4 * Math.pow(2, Number(n) / 12);
+      pluck(d, at, f, Math.min(1.1, len * STEP + 0.3), st === 0 ? 1 : 0.8, 0.995);
+      if (len >= 3) for (let k = 1; k < len; k++) pluck(d, at + k * STEP, f, 0.3, 0.4, 0.993);   // rez: cho'ziq notani takror chertish
+    }
+    if (st === 0 || st === 3) { pluck(d, at, D4 / 2, 0.9, 0.5, 0.996); pluck(d, at + 0.012, D4 / 2 * 1.4983, 0.9, 0.35, 0.996); }
+    // doira: "bum" va "bak"
+    const bum = st === 0 || st === 3, bak = st === 2 || st === 5 || (st === 4 && Math.floor(i / 6) % 4 === 3);
+    if (bum || bak) {
+      const s0 = Math.floor(at * SR), n2 = Math.floor((bum ? 0.28 : 0.09) * SR), v = bum ? (st === 0 ? 0.55 : 0.35) : 0.13; let lp = 0;
+      for (let k = 0; k < n2; k++) {
+        const t = k / SR, w = Math.random() * 2 - 1; lp += 0.4 * (w - lp);
+        d[(s0 + k) % d.length] += v * Math.min(1, (n2 - k) / 200) * (bum ? Math.sin(6.2832 * (88 * t + 1.2 * (1 - Math.exp(-t * 40)))) * Math.exp(-t * 14) : (w - lp + 0.5 * Math.sin(6.2832 * 520 * t)) * Math.exp(-t * 50));
+      }
+    }
+  }
+  return normalize(d, 0.9);
+}
+async function startMusic() {
+  if (!musOn || musicSrc || musicLoading || !audioCtx) return;
+  musicLoading = true;
+  let buf = null;
+  try {
+    if (SOUNDS.music.length) buf = await audioCtx.decodeAudioData(await (await fetch(encodeURI(SOUNDS.music[0]))).arrayBuffer());
+  } catch (e) {}
+  await new Promise(res => setTimeout(res, 60));   // birinchi bosishni sekinlashtirmaslik uchun
+  try {
+    if (!buf) buf = startMusic.buf || (startMusic.buf = toBuffer(await renderMusic()));
+    if (musOn && !musicSrc) {
+      musicSrc = audioCtx.createBufferSource(); musicSrc.buffer = buf; musicSrc.loop = true;
+      musicSrc.connect(musBus); musicSrc.start();
+    }
+  } catch (e) {}
+  musicLoading = false;
+}
+function stopMusic() { if (musicSrc) { try { musicSrc.stop(); } catch (e) {} musicSrc = null; } }
+function musicLevel(k, wait) { if (musBus) { const t = audioCtx.currentTime + (wait || 0); if (!wait) musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(MUSIC_VOL * k, t, 0.15); } }
+
+function setSound(on) { sndOn = on; LS.set("ketmonSound", on); if (!on) stopLoseAudio(); renderSnd(); }
+function setMusic(on) { musOn = on; LS.set("ketmonMusic", on); if (on) unlockAudio(); else stopMusic(); renderSnd(); }
+function renderSnd() {
+  const off = '<path d="M4 4 L20 20" stroke-width="2.6"/>';
+  document.querySelectorAll(".snd").forEach(box => {
+    if (!box.firstChild) box.innerHTML = '<button type="button" class="btn alt icon-b"></button><button type="button" class="btn alt icon-b"></button>';
+    const [a, b] = box.children;
+    const svg = x => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x + "</svg>";
+    a.innerHTML = svg('<path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" fill="currentColor"/>' + (sndOn ? '<path d="M15.5 9 Q17.5 12 15.5 15 M18.3 6.5 Q22 12 18.3 17.5"/>' : off));
+    b.innerHTML = svg('<path d="M9 17.5 V6 L19 4 V15.5"/><circle cx="6.8" cy="17.5" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.5" r="2.4" fill="currentColor"/>' + (musOn ? "" : off));
+    [[a, sndOn, "Ovoz", () => setSound(!sndOn)], [b, musOn, "Musiqa", () => setMusic(!musOn)]].forEach(([el, on, name, fn]) => {
+      el.classList.toggle("off", !on); el.title = name + (on ? ": yoqilgan" : ": o'chirilgan");
+      el.setAttribute("aria-label", name); el.setAttribute("aria-pressed", String(on)); el.onclick = fn;
+    });
+  });
+}
+function buzz(p) { if (sndOn) try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
 let loseAudio = null, lastLoseIdx = -1;
 function stopLoseAudio() {
   if (loseAudio) { try { loseAudio.pause(); loseAudio.currentTime = 0; } catch (e) {} loseAudio = null; }
+  musicLevel(1);
 }
-function playSound(kind) {
+function playSound(kind, rate) {
+  if (!sndOn) return;
   const list = SOUNDS[kind] || [];
-  if (!list.length) return FALLBACK[kind]();
+  if (kind === "lose") { stopLoseAudio(); musicLevel(0.2); musicLevel(1, 3.5); }   // ovoz eshitilsin deb musiqa pasayadi
+  if (!list.length) return playSynth(kind, rate);
   try {
     let idx = Math.floor(Math.random() * list.length);
     if (kind === "lose" && list.length > 1 && idx === lastLoseIdx) idx = (idx + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
-    if (kind === "lose") { lastLoseIdx = idx; stopLoseAudio(); }
+    if (kind === "lose") lastLoseIdx = idx;
     const a = new Audio(encodeURI(list[idx]));
     if (kind === "lose") loseAudio = a;
     const p = a.play();
-    if (p && p.catch) p.catch(() => FALLBACK[kind]());
-  } catch (e) { FALLBACK[kind](); }
+    if (p && p.catch) p.catch(e => { if (!e || e.name !== "AbortError") playSynth(kind, rate); });
+  } catch (e) { playSynth(kind, rate); }
 }
 
 // ===== O'YIN HOLATI =====
@@ -439,7 +579,7 @@ function placeOb(o) {
 
 function flap() {
   if (scene === "ready") { scene = "play"; spawnPair(); g.nextX += spacing(); }
-  if (scene === "play") { g.vy = rule().flap || -10.5; playSound("flap"); }
+  if (scene === "play") { g.vy = rule().flap || -10.5; playSound("flap", 0.92 + Math.random() * 0.16); }
 }
 
 function heroTilt() { return Math.max(-0.35, Math.min(0.5, g.vy * 0.035)); }
@@ -470,21 +610,20 @@ function spawnParts(x, y, n, color) {
     g.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, r: 4 + Math.random() * 4, life: 24 + Math.random() * 12, max: 36, color });
   }
 }
-function renderTop3(el) {
-  el.innerHTML = "<span class='top3-lbl'>Eng yaxshi 3 natija:</span>";
-  if (!top3.length) {
-    const s = document.createElement("span");
-    s.className = "small"; s.style.margin = "0";
-    s.textContent = "hali yo'q";
-    el.appendChild(s);
-    return;
-  }
-  top3.forEach((sc, i) => {
-    const p = document.createElement("span");
-    p.className = "top3-pill r" + (i + 1);
-    p.textContent = "#" + (i + 1) + " • " + sc + " ball";
-    el.appendChild(p);
+function renderTop3(el, now) {
+  el.innerHTML = "";
+  const t = document.createElement("p"); t.className = "muted";
+  t.textContent = top3.length ? "Eng yaxshi natijalar" : "Hali natija yo'q";
+  el.appendChild(t);
+  if (!top3.length) return;
+  const ol = document.createElement("ol"); ol.className = "best";
+  let marked = false;
+  top3.forEach(sc => {
+    const li = document.createElement("li"); li.textContent = sc;
+    if (now && sc === now && !marked) { li.className = "now"; marked = true; }
+    ol.appendChild(li);
   });
+  el.appendChild(ol);
 }
 
 function hurt() {
@@ -492,7 +631,7 @@ function hurt() {
   g.hp--; g.inv = 120; g.vy = -9; g.shake = 18;
   spawnParts(HX, g.y, 10, "#ff6b6b");
   if (g.hp <= 0) return gameOver();
-  playSound("hit");
+  playSound("hit"); buzz(80);
 }
 
 // yig'ilgan pul va ballni saqlaydi (yutqazganda va pauzadan xaritaga chiqqanda)
@@ -504,20 +643,21 @@ function saveRun() {
 
 function gameOver() {
   scene = "over"; overAt = performance.now();
-  playSound("lose");
+  playSound("lose"); buzz([120, 60, 220]);
   const prevBest = top3.length ? top3[0] : 0;
   const before = totalScore;
   saveRun();
   const opened = LOCATIONS.filter(l => RULES[l.theme].need > before && RULES[l.theme].need <= totalScore).map(l => l.name);
-  $("ovNew").textContent = opened.length ? "Yangi hudud ochildi: " + opened.join(", ") : "";
-  $("ovNew").style.display = opened.length ? "inline-block" : "none";
-  $("ovRec").style.display = g.score > 0 && g.score > prevBest ? "inline-block" : "none";
+  const rec = g.score > 0 && g.score > prevBest, next = nextLoc();
+  $("ovBox").classList.toggle("rec", rec);
+  $("ovTitle").textContent = rec ? "Yangi rekord!" : "Yutqazdingiz";
+  $("ovNew").textContent = opened.length ? "Quroqqa yangi bo'lak qo'shildi: " + opened.join(", ") : "";
   $("ovScore").textContent = String(g.score);
-  $("ovLvl").textContent = LOCATIONS[curLoc].name + " • Daraja " + g.level;
-  $("ovCoins").textContent = "+" + fmtSomNum(g.runCoins);
-  $("ovTotal").textContent = "Jami: " + fmtSom(coinsTotal);
-  $("ovBest").textContent = top3.length ? String(top3[0]) : "—";
-  renderTop3($("ovTop"));
+  $("ovLvl").textContent = LOCATIONS[curLoc].name + ", " + g.level + "-daraja";
+  $("ovCoins").textContent = "+" + fmtSom(g.runCoins);
+  $("ovTotal").textContent = "Hammasi bo'lib " + fmtSom(coinsTotal);
+  $("ovNext").textContent = next ? next.name + " ochilishiga yana " + (RULES[next.theme].need - totalScore) + " ball" : "";
+  renderTop3($("ovTop"), g.score);
   showScr("sOver");
 }
 
@@ -571,7 +711,7 @@ function update(dt) {
   for (const o of g.obs) {
     if (!o.scored && o.cx + 100 < HX - 120) {
       o.scored = true; g.score++;
-      if (g.score % 10 === 0) { g.level++; g.speed = speedFor(g.level); g.banner = 140; }
+      if (g.score % 10 === 0) { g.level++; g.speed = speedFor(g.level); g.banner = 140; playSound("level"); }
     }
     if (g.inv <= 0 && g.turbo <= 0 && Math.abs(o.cx - HX) < 260) {
       const rs = obstacleRects(o);
@@ -584,7 +724,8 @@ function update(dt) {
     if (body.some(c => Math.hypot(c.x - co.x, c.y - co.y) < c.r + 36)) {
       g.runCoins += ru.coinVal || 1; spawnParts(co.x, co.y, 8, "#ffd75e");
       g.pops.push({ x: co.x, y: co.y - 20, txt: "+" + fmtSomNum(ru.coinVal || 1), life: 36, max: 36 });
-      playSound("coin"); return false;
+      g.combo = g.t - (g.coinT || -99) < 45 ? Math.min(5, (g.combo || 0) + 1) : 0; g.coinT = g.t;   // ketma-ket tangalar tobora balandroq jaranglaydi
+      playSound("coin", 1 + g.combo * 0.09); return false;
     }
     return true;
   });
@@ -1154,7 +1295,7 @@ function drawTurbos() {
   }
 }
 function drawText(t, x, y, size, color, align) {
-  ctx.font = "bold " + size + "px Georgia, serif"; ctx.textAlign = align || "center"; ctx.textBaseline = "alphabetic";
+  ctx.font = "800 " + size + "px 'Sofia Sans Condensed', 'Arial Narrow', Arial, sans-serif"; ctx.textAlign = align || "center"; ctx.textBaseline = "alphabetic";
   ctx.lineWidth = size / 6; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b1d33"; ctx.strokeText(t, x, y);
   ctx.fillStyle = color || "#fff"; ctx.fillText(t, x, y);
 }
@@ -1172,9 +1313,9 @@ function drawHUD() {
     ctx.restore();
   }
   drawText(String(g.score), W / 2, 68, 60, "#ffd75e");
-  drawText("Daraja " + g.level, W / 2 + 120, 62, 28, "#cfe6ff", "left");
+  drawText("Daraja " + g.level, W / 2 + 120, 62, 36, "#cfe6ff", "left");
   ctx.drawImage(COIN_TEX, 1086, 16, 60, 60);
-  drawText(fmtSom(coinsTotal + (scene === "over" ? 0 : g.runCoins)), 1154, 62, 30, "#fff", "left");
+  drawText(fmtSom(coinsTotal + (scene === "over" ? 0 : g.runCoins)), 1154, 63, 38, "#fff", "left");
   if (g.turbo > 0) {
     ctx.save();
     ctx.fillStyle = "#0d2a48"; ctx.strokeStyle = "#5cf2ff"; ctx.lineWidth = 3;
@@ -1268,133 +1409,139 @@ const SCREENS = ["sLoad", "sProfile", "sMap", "sShop", "sPause", "sOver"];
 function showScr(id) { SCREENS.forEach(s => $(s).classList.toggle("on", s === id)); }
 function hideScr() { showScr(null); }
 
+const HERO_AGES = [5, 12, 25, 50, 60], HERO_NAMES = ["Kichkintoy", "Bola", "Yigit", "Amaki", "Bobo"];
 function goProfile() {
   scene = "profile"; newGame();
   $("inName").value = hero ? hero.name : "";
-  $("inAge").value = hero && hero.age ? hero.age : "";
-  updatePreview(); showScr("sProfile");
+  const cur = hero ? heroIndex(hero.age) : 3;
+  $("heroes").innerHTML = HERO_NAMES.map((n, i) => "<label><input type='radio' name='hero' value='" + (i + 1) + "' aria-label='" + n + "'" + (cur === i + 1 ? " checked" : "") + "><img src='images/hero_" + (i + 1) + ".webp' alt='' width='240' height='187'></label>").join("");
+  showScr("sProfile");
 }
-function updatePreview() {
-  const n = heroIndex($("inAge").value);
-  $("prevHero").src = "images/hero_" + n + ".webp";
-}
+const nextLoc = () => LOCATIONS.find(l => RULES[l.theme].need > totalScore);
+// quroqdagi o'rni (qator / ustun / qator oxiri / ustun oxiri), mato rangi va naqshi: xaritadagi joylashuviga yaqin
+const PATCH = {
+  aral: ["1/1/3/3", "nil", 1],      khiva: ["3/1/4/3", "zar", 2],     navoiy: ["2/3/4/5", "anor", 3],    bukhara: ["4/3/5/5", "firuza", 4],
+  zomin: ["2/5/3/7", "firuza", 2],  samarkand: ["3/5/4/7", "nil", 4], qashqa: ["4/5/5/7", "zar", 1],     surxon: ["5/6/6/8", "anor", 2],
+  tashkent: ["1/6/2/8", "zar", 3],  chimyon: ["1/8/2/10", "nil", 2],  river: ["2/7/3/9", "anor", 4],     namangan: ["2/9/3/11", "firuza", 1],
+  fergana: ["4/8/5/10", "nil", 3],  andijon: ["3/9/4/11", "zar", 4]
+};
+const ICON = p => "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + p + "</svg>";
 function goMap() {
   stopLoseAudio(); scene = "map"; newGame();
-  $("mapHello").innerHTML = "";
-  const hi = document.createTextNode("Salom, " + hero.name + "! Qayerga uchamiz?  •  ");
-  const ic = document.createElement("img"); ic.src = COIN_URL; ic.className = "coin-ic"; ic.alt = "";
-  const ct = document.createTextNode(" " + fmtSom(coinsTotal) + "  •  Jami " + totalScore + " ball");
-  $("mapHello").append(hi, ic, ct);
-  renderTop3($("mapInfo"));
   const grid = $("grid"); grid.innerHTML = "";
+  const add = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ""; grid.appendChild(e); return e; };
+  const seen = Number(LS.get("ketmonSeen", totalScore)), next = nextLoc();
+  const openN = LOCATIONS.filter(l => RULES[l.theme].need <= totalScore).length;
+
+  const head = add("div", "q-head", "<h2></h2><p class='muted'></p>");
+  head.firstChild.textContent = "Qayerga uchamiz, " + hero.name + "?";
+  head.lastChild.textContent = "Jami " + totalScore + " ball, " + (openN < 14 ? openN + " ta hudud ochiq" : "quroq to'liq tikildi");
   LOCATIONS.forEach((loc, idx) => {
-    const d = document.createElement("button");
-    d.type = "button"; const need = RULES[loc.theme].need, open = totalScore >= need;
-    d.className = open ? "loc open" : "loc lock"; d.disabled = !open;
-    d.innerHTML = loc.name + "<small>" + (open ? loc.sub + "&nbsp;▶" : "Yana " + (need - totalScore) + " ball kerak") + "</small>";
+    const need = RULES[loc.theme].need, open = totalScore >= need, [area, dye, pat] = PATCH[loc.theme];
+    const d = add("button", "patch " + dye, loc.name + "<small>" + (open ? loc.sub.replace(" •", ",") : "Yana " + (need - totalScore) + " ball") + "</small>");
+    d.type = "button"; d.disabled = !open;
+    d.style.gridArea = area; d.style.setProperty("--c", "var(--" + dye + ")"); d.style.setProperty("--p", "var(--p" + pat + ")");
+    if (open && need > seen) d.classList.add("fresh");   // yangi ochilgan bo'lak tikiladi
+    if (loc === next) { d.classList.add("next"); d.style.setProperty("--done", Math.round(100 * totalScore / need) + "%"); }
     d.onclick = () => { curLoc = idx; startGame(); };
-    grid.appendChild(d);
   });
-  showScr("sMap");
+  renderTop3(add("div", "q-rec"));
+  const nav = add("div", "btns q-nav", "<a class='btn alt icon-b' href='index.html' aria-label='Bosh sahifa' title='Bosh sahifa'>" + ICON("<path d='M4 11l8-7 8 7v9h-5v-6H9v6H4z'/>") + "</a><button type='button' class='btn alt'>Qahramon</button><span class='snd'></span>");
+  nav.children[1].onclick = goProfile;
+  const sh = add("button", "btn q-shop", "Do'kon<span><img class='coin-ic' alt=''> <b></b></span>");
+  sh.type = "button"; sh.onclick = goShop;
+  sh.querySelector("img").src = COIN_URL; sh.querySelector("b").textContent = fmtSom(coinsTotal);
+  LS.set("ketmonSeen", totalScore); LS.set("ketmonOpen", openN);
+  renderSnd(); showScr("sMap");
 }
-function setShopMsg(txt) {
-  $("shopMsg").textContent = txt || "";
+function setShopMsg(txt, ok) {
+  $("shopMsg").textContent = txt || ""; $("shopMsg").className = ok ? "ok" : "";
   clearTimeout(shopMsgTimer);
-  if (txt) shopMsgTimer = setTimeout(() => { $("shopMsg").textContent = ""; }, 2200);
+  if (txt) shopMsgTimer = setTimeout(() => { $("shopMsg").textContent = ""; }, 3000);
 }
+let tryItem = null;   // sotib olmasdan kiyib ko'rilayotgan narsa
 function renderShopPreview() {
-  const pc = $("shopPrev"), pctx = pc.getContext("2d");
-  pctx.clearRect(0, 0, HERO_W, HERO_H);
+  const pc = $("shopPrev"), pctx = pc.getContext("2d"), real = shop.eq;
   const im = IMG["hero_" + (hero ? heroIndex(hero.age) : 3)];
+  if (tryItem) shop.eq = Object.assign({}, real, { [tryItem.cat]: tryItem.id });
+  pctx.clearRect(0, 0, pc.width, pc.height);
   pctx.save();
-  pctx.translate(HERO_W / 2, HERO_H / 2);
+  pctx.translate(pc.width / 2, pc.height / 2); pctx.scale(2, 2);
   if (okImg(im)) pctx.drawImage(im, -HERO_W / 2, -HERO_H / 2, HERO_W, HERO_H);
   drawHeroCosmetics(pctx);
   pctx.restore();
-  const names = ["doppi", "chopon", "ketmon"].map(c => {
-    const it = getEqItem(c);
-    return it ? it.name : null;
-  }).filter(Boolean);
-  $("shopEqInfo").textContent = names.length ? "Kiyilgan: " + names.join(", ") : "Oddiy ko'rinish";
+  shop.eq = real;
+  const names = ["doppi", "chopon", "ketmon"].map(getEqItem).filter(Boolean).map(it => it.name);
+  $("shopEqInfo").textContent = tryItem ? "Kiyib ko'ryapsiz: " + tryItem.name : names.length ? "Kiyilgan: " + names.join(", ") : "Rasmni bosing va kiyib ko'ring";
 }
 function renderShop() {
+  const focusKey = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   $("shopCoins").textContent = fmtSom(coinsTotal);
   const tabs = $("shopTabs"); tabs.innerHTML = "";
   SHOP_CATS.forEach(([cat, label]) => {
     const b = document.createElement("button");
-    b.className = "shop-tab" + (shopTab === cat ? " on" : "");
+    b.type = "button"; b.className = "shop-tab" + (shopTab === cat ? " on" : "");
+    b.dataset.k = "tab-" + cat; b.setAttribute("aria-pressed", String(shopTab === cat));
     b.textContent = label;
-    b.onclick = () => { shopTab = cat; renderShop(); };
+    b.onclick = () => { shopTab = cat; tryItem = null; setShopMsg(""); renderShop(); };
     tabs.appendChild(b);
   });
   const grid = $("shopGrid"); grid.innerHTML = "";
   SHOP_ITEMS.filter(x => x.cat === shopTab).forEach(item => {
-    const owned = shop.owned.includes(item.id);
-    const eq = shop.eq[item.cat] === item.id;
+    const owned = shop.owned.includes(item.id), eq = shop.eq[item.cat] === item.id, can = coinsTotal >= item.price;
     const card = document.createElement("div");
     card.className = "shop-item" + (eq ? " eq" : "");
-    const sw = document.createElement("div");
-    sw.className = "shop-swatch";
-    const th = document.createElement("canvas");
-    th.width = 64; th.height = 64;
+    card.innerHTML = "<button type='button' class='shop-swatch'><canvas width='128' height='128' aria-hidden='true'></canvas></button><div class='shop-meta'><div class='shop-name'></div><div class='shop-price'></div></div><button type='button' class='btn shop-act'></button>";
+    const [sw, meta, act] = card.children, trying = tryItem === item;
+    sw.dataset.k = "sw-" + item.id; sw.setAttribute("aria-label", item.name + ": kiyib ko'rish"); sw.setAttribute("aria-pressed", String(trying));
+    sw.onclick = () => { tryItem = trying || eq ? null : item; renderShop(); };
+    const th = sw.firstChild; th.getContext("2d").scale(2, 2);
     drawShopItemThumb(th, item);
-    sw.appendChild(th);
-    const meta = document.createElement("div");
-    meta.className = "shop-meta";
-    meta.innerHTML = "<div class='shop-name'></div><div class='shop-price'></div>";
-    meta.querySelector(".shop-name").textContent = item.name;
-    const priceEl = meta.querySelector(".shop-price");
-    if (owned) priceEl.textContent = eq ? "✓ Kiyilgan" : "Sotib olingan";
-    else priceEl.innerHTML = "<img src='" + COIN_URL + "' class='coin-ic' style='width:calc(var(--u)*1.3);height:calc(var(--u)*1.3)' alt=''> " + fmtSom(item.price);
-    const act = document.createElement("button");
+    meta.firstChild.textContent = item.name;
+    meta.lastChild.textContent = eq ? "Kiyilgan" : owned ? "Sizniki" : fmtSom(item.price);
+    act.dataset.k = "act-" + item.id;
     if (eq) {
-      act.className = "shop-act alt";
-      act.textContent = "Yechish";
-      act.onclick = () => { shop.eq[item.cat] = null; saveShop(); renderShop(); };
+      act.classList.add("alt"); act.textContent = "Yechish";
+      act.onclick = () => { shop.eq[item.cat] = null; tryItem = null; setShopMsg(""); saveShop(); renderShop(); };
     } else if (owned) {
-      act.className = "shop-act";
       act.textContent = "Kiyish";
-      act.onclick = () => { shop.eq[item.cat] = item.id; saveShop(); playSound("coin"); renderShop(); };
+      act.onclick = () => { shop.eq[item.cat] = item.id; tryItem = null; setShopMsg(""); saveShop(); playSound("coin"); renderShop(); };
     } else {
-      const can = coinsTotal >= item.price;
-      act.className = "shop-act" + (can ? "" : " off");
       act.textContent = "Olish";
+      if (!can) { act.classList.add("off"); act.setAttribute("aria-disabled", "true"); }
       act.onclick = () => {
-        if (coinsTotal < item.price) { setShopMsg("Pul yetarli emas (" + fmtSom(item.price) + " kerak)!"); return; }
+        if (coinsTotal < item.price) { setShopMsg("Yana " + fmtSom(item.price - coinsTotal) + " kerak. Uchib tanga yig'ing."); return; }
         coinsTotal -= item.price; LS.set("ketmonCoins", coinsTotal);
         shop.owned.push(item.id);
         shop.eq[item.cat] = item.id;
-        saveShop();
+        tryItem = null; saveShop();
         playSound("heart");
-        setShopMsg(item.name + " sotib olindi va kiyildi!");
+        setShopMsg(item.name + " olindi va kiyildi", true);
         renderShop();
       };
     }
-    card.appendChild(sw); card.appendChild(meta); card.appendChild(act);
     grid.appendChild(card);
   });
+  if (focusKey) { const f = document.querySelector("#sShop [data-k='" + focusKey + "']"); if (f) f.focus(); }
   renderShopPreview();
 }
 function goShop() {
   scene = "shop"; newGame();
-  setShopMsg("");
+  setShopMsg(""); tryItem = null;
   renderShop();
   showScr("sShop");
 }
 function startGame() { stopLoseAudio(); newGame(); scene = "ready"; hideScr(); }
-function pauseGame() { if (scene === "play") { scene = "pause"; showScr("sPause"); } }
+function pauseGame() { if (scene === "play") { scene = "pause"; $("pauseInfo").textContent = LOCATIONS[curLoc].name + ", " + g.level + "-daraja, " + g.score + " ball"; showScr("sPause"); } }
 function resumeGame() { if (scene === "pause") { scene = "play"; hideScr(); lastTime = 0; } }
 
 $("bProfOk").onclick = () => {
   const name = $("inName").value.trim() || "Qahramon";
-  const age = parseInt($("inAge").value, 10);
-  hero = { name, age: age > 0 && age < 120 ? age : null };
+  const pick = Number((document.querySelector("#heroes :checked") || {}).value) || 3;
+  hero = { name, age: hero && heroIndex(hero.age) === pick ? hero.age : HERO_AGES[pick - 1] };
   LS.set("ketmonHero", hero); goMap();
 };
-$("inAge").addEventListener("input", updatePreview);
-$("bShop").onclick = goShop;
 $("bShopBack").onclick = goMap;
-$("bChange").onclick = goProfile;
 $("bResume").onclick = resumeGame;
 $("bPauseMap").onclick = () => { saveRun(); goMap(); };
 $("bRetry").onclick = startGame;
@@ -1410,6 +1557,8 @@ window.addEventListener("keydown", e => {
     e.preventDefault();
     if (e.repeat) return;   // bosib turish uchirmaydi
     if (scene === "over" && performance.now() - overAt > 600) startGame(); else flap();
+  } else if (e.code === "KeyM" && !e.repeat) {
+    const on = !(sndOn || musOn); setSound(on); setMusic(on);
   } else if (e.code === "KeyP" || e.code === "Escape") {
     if (scene === "play") pauseGame(); else if (scene === "pause") resumeGame();
   }
@@ -1422,12 +1571,18 @@ canvas.addEventListener("pointerdown", e => {
   if ((scene === "play" || scene === "ready") && x > 1480 && y < 92) { if (scene === "play") pauseGame(); return; }
   flap();
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { pauseGame(); stopLoseAudio(); if (audioCtx) audioCtx.suspend(); }
+  else if (audioCtx) audioCtx.resume();
+});
+document.addEventListener("pointerup", unlockAudio);   // brauzer ovozga faqat bosishdan keyin ruxsat beradi
+renderSnd();
 
-function fit() { $("stage").classList.toggle("small-ui", $("stage").clientWidth < 900); document.documentElement.style.setProperty("--u", ($("stage").clientWidth / 100) + "px"); }
+function fit() { document.documentElement.style.setProperty("--u", ($("stage").clientWidth / 100) + "px"); }
 window.addEventListener("resize", fit); fit();
 
 // ===== YUKLASH =====
+try { document.fonts.load("800 40px 'Sofia Sans Condensed'"); } catch (e) {}   // canvas yozuvlari uchun
 Promise.all(FILES.map(n => new Promise(res => {
   const im = new Image(); IMG[n] = im;
   im.onload = im.onerror = res;
