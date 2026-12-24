@@ -19,12 +19,13 @@
     padding: max(20px, env(safe-area-inset-top)) max(6vw, env(safe-area-inset-right)) 0 max(6vw, env(safe-area-inset-left));
     --gr: clamp(48px, 13vh, 120px);
     background:
-      url("images/ground.webp") 0 100% / auto var(--gr) repeat-x,
       url("images/bg_mid.webp") 50% calc(100% - var(--gr) * .55) / auto 40vh repeat-x,
       linear-gradient(#87C6E8, #DDF0FA 62%);
   }
+  /* yer: rasm tepasidagi kesik daraxt tanalari ko'rinmasin */
+  .scene::before { content: ""; position: absolute; inset: auto 0 0; height: var(--gr); background: url("images/ground.webp") 0 100% / auto 100% repeat-x; clip-path: inset(18% 0 0); }
   .portal { grid-column: 1 / -1; margin: 0; font-weight: 700; }
-  .text { position: relative; z-index: 1; align-self: center; padding-bottom: 24vh; }
+  .text { position: relative; z-index: 1; align-self: center; padding-bottom: 30vh; }
   h1 { margin: 0; line-height: 0; }
   h1 img { width: min(100%, 60vh, 540px); height: auto; }
   .lead { margin: 18px 0 20px; max-width: 40ch; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.3; }
